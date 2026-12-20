@@ -253,19 +253,107 @@ td.c,th.c{text-align:center}
   .overlay{background:none;position:static}
   .modal{max-height:none;box-shadow:none}
 }
+/* ================= スマホ優先の調整 ================= */
+.demo-bar .sm{display:none}
+.tabbar{display:none}
+.mlist{display:none;list-style:none;margin:6px 0 0;padding:0}
+.mx{margin-bottom:14px}.mx-tbl{overflow:auto}
+@media print{.mx-tbl{display:block!important}.mlist{display:none!important}}
+@media(max-width:600px){
+  body{font-size:15px}
+  /* デモ切替バー：1行にまとめる */
+  .demo-bar{flex-wrap:nowrap;padding:6px 10px;gap:6px}
+  .demo-bar .lg{display:none}.demo-bar .sm{display:inline}
+  .demo-note{white-space:nowrap;font-size:11px;opacity:.85}
+  .demo-bar .roles{flex-wrap:nowrap;overflow-x:auto;gap:4px}
+  .demo-bar button{white-space:nowrap;padding:5px 10px}
+  /* ヘッダー：ロゴ1行、ナビは下のタブバーへ */
+  header.app .in{padding:8px 14px}
+  .logo{font-size:16px;white-space:nowrap}.logo small{font-size:10px}
+  body.has-tabbar header.app nav{display:none}
+  header.app nav .muted{display:none}
+  /* 画面下のタブバー */
+  body.has-tabbar{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .tabbar:not([hidden]){display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(59,42,30,.08)}
+  .tabbar button{position:relative;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--sub);padding:6px 0;min-height:52px;border-radius:12px}
+  .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+  .tabbar button.on{color:var(--accent);background:#fff5ec}
+  .tabbar .badge{position:absolute;top:2px;left:calc(50% + 6px);margin:0}
+  .toast{bottom:calc(80px + env(safe-area-inset-bottom));max-width:92vw;text-align:center}
+  /* 共通：押しやすさ・iPhoneの自動ズーム防止 */
+  main{padding:12px}
+  input,select,textarea{font-size:16px!important}
+  .btn{min-height:46px}.btn.sm{min-height:40px;padding:8px 14px}
+  .chip{min-height:44px;padding:8px 14px}
+  .qty button{width:46px;height:46px}
+  .acts{flex-direction:column;align-items:stretch}.acts>.btn{width:100%}
+  h1{font-size:19px}
+  .card{padding:14px}
+  /* カタログ：2列カード・受付期間は今の回だけ */
+  .hero{min-height:0;margin-bottom:10px}.hero-text{padding:12px 14px}.hero-title{font-size:20px}.hero-sub{font-size:13px}.hero-catch{font-size:13px}
+  .period .p:not(.now){display:none}
+  .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .pcard .body{padding:8px 10px 10px}.pcard .name{font-size:14px;line-height:1.35}.pcard .price{font-size:16px}
+  .pcard .price small{display:block}
+  .pcard .img .tag{top:6px;left:6px}
+  /* 商品詳細：下から出るシート＋カートボタンを画面下に固定 */
+  .modal{padding:14px 14px 0;max-height:94vh}
+  .detail .img{min-height:200px;padding:12px}
+  .size-table{font-size:12px}
+  #addCart,#toStart{position:sticky;bottom:0;margin:0 -14px;width:calc(100% + 28px);border-radius:0;min-height:56px;font-size:16px;box-shadow:0 -6px 14px rgba(0,0,0,.08)}
+  .detail>div:last-child{padding-bottom:0}
+  /* 幹事・イシワタ：KPIは2列、タブは2×2のボタン */
+  .lead-sel{width:100%;margin-top:6px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi{padding:10px}.kpi .v{font-size:19px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:none;overflow:visible}
+  .tabs button{white-space:normal;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:10px 6px;min-height:48px;font-size:13px;line-height:1.3}
+  .tabs button.on{border-color:var(--accent);background:#fff5ec;color:var(--accent)}
+  /* サイズ×カラーの集計表 → カード型リスト */
+  .mx-tbl{display:none}.mlist{display:block}
+  .mx>.row{gap:4px 8px}
+  .mlist li{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:6px;background:#fffdf9}
+  .mlist .sw{display:inline-block;vertical-align:-3px;margin-right:4px}
+  .ml-sz{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+  .ml-sz span{background:#f4ebdd;border-radius:8px;padding:1px 8px;font-size:13px}
+  .ml-t{text-align:right;font-weight:800;font-size:14px}
+  /* 一覧表 → 1件ずつのカード */
+  .st-card{padding:0;background:none;border:none}
+  table.stack,table.stack tbody{display:block}
+  table.stack tr:first-child{display:none}
+  table.stack tr{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:10px}
+  table.stack td{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;border-bottom:1px dashed var(--line);padding:6px 0;text-align:right}
+  table.stack td:last-child{border-bottom:none}
+  table.stack td::before{content:attr(data-label);flex:none;color:var(--sub);font-size:12px;font-weight:700;text-align:left;padding-top:2px}
+  table.stack td:not([data-label])::before{display:none}
+  table.stack td:first-child{display:block;text-align:left;font-size:15px;border-bottom:2px solid var(--line);padding:4px 0 8px}
+  table.stack td:first-child::before{display:block;padding:0;margin-bottom:2px}
+  table.stack td>div,table.stack td>.muted{margin:0}
+  table.stack td.td-acts{justify-content:flex-end;padding-top:10px}
+  table.stack td.td-acts .btn{flex:1}
+  /* 発注書（FAX様式）は横スクロールで表示 */
+  .sheet table{min-width:560px}.sheet .hd{flex-direction:column;gap:6px}
+  .modal.sheet{overflow-x:auto}
+  /* 小さい押し場所を大きく */
+  .modal .close{width:42px;height:42px}
+  #leave{display:inline-block;padding:10px 4px;margin:-10px 0}
+  #agree{width:24px;height:24px;flex:none;accent-color:var(--accent)}
+  label:has(#agree){align-items:flex-start;flex-wrap:nowrap;padding:6px 0}
+}
 </style>
 </head>
 <body>
 <div class="demo-bar noprint">
-  <span>デモ版：データはこのブラウザ内だけに保存されます。決済は模擬で、実際の請求は発生しません。</span>
+  <span class="demo-note">デモ版<span class="lg">：データはこのブラウザ内だけに保存されます。決済は模擬で、実際の請求は発生しません。</span><span class="sm">（模擬決済）</span></span>
   <div class="roles">
-    <button data-role="staff">職員（個人）</button>
-    <button data-role="lead">部署の幹事</button>
-    <button data-role="admin">イシワタ（受注側）</button>
-    <button class="reset" id="resetBtn">データを初期化</button>
+    <button data-role="staff">職員<span class="lg">（個人）</span></button>
+    <button data-role="lead"><span class="lg">部署の</span>幹事</button>
+    <button data-role="admin">イシワタ<span class="lg">（受注側）</span></button>
+    <button class="reset" id="resetBtn">初期化</button>
   </div>
 </div>
 <header class="app noprint"><div class="in" id="hdr"></div></header>
+<nav class="tabbar noprint" id="tabbar" hidden></nav>
 <main id="app"></main>
 <div id="modalRoot"></div>
 
@@ -536,10 +624,19 @@ function renderHeader(){
   if(S.role==='admin') nav=`<span class="muted">株式会社イシワタ 受注管理</span>`;
   h.innerHTML=`<div class="logo"><span class="dot"></span>${esc(CONFIG.title)}<small>${S.role==='admin'?'受注管理画面':S.role==='lead'?'部署まとめ画面':'みんなで注文・支払いは一人ずつ'}</small></div><nav>${nav}</nav>`;
   h.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  // スマホ用：画面下のタブバー（職員がログイン後）
+  const tb=$('#tabbar'),on=S.role==='staff'&&!!S.staff;
+  tb.hidden=!on;document.body.classList.toggle('has-tabbar',on);
+  if(on){const n=S.cart.reduce((s,i)=>s+i.qty,0);
+    const ic={top:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',catalog:'<path d="M8 4l4 2 4-2 4 3-2 4-2-1v10H8V10l-2 1-2-4z"/>',cart:'<path d="M3 4h3l2 11h11l2-8H7"/><circle cx="10" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/>',mine:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/>'};
+    tb.innerHTML=[['top','トップ'],['catalog','カタログ'],['cart','カート'],['mine','注文履歴']].map(([k,l])=>`<button class="${view===k?'on':''}" data-go="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg>${l}${k==='cart'&&n?`<span class="badge">${n}</span>`:''}</button>`).join('');
+    tb.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));}
 }
 let view='catalog', adminTab='depts', leadTab='summary';
 function go(v){view=v;render();scrollTo(0,0)}
-function render(){document.title=CONFIG.title+' 注文アプリ（デモ）';renderHeader();({staff:renderStaff,lead:renderLead,admin:renderAdmin})[S.role]();}
+function render(){document.title=CONFIG.title+' 注文アプリ（デモ）';renderHeader();({staff:renderStaff,lead:renderLead,admin:renderAdmin})[S.role]();stackTables();}
+// スマホでは表をカード型に：各セルに見出しを付ける
+function stackTables(){document.querySelectorAll('#app table.stack').forEach(t=>{const h=[...t.rows[0].cells].map(c=>c.textContent.trim());[...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{if(h[i])c.dataset.label=h[i]}))})}
 
 /* ================= 職員（個人） ================= */
 function renderStaff(){
@@ -980,14 +1077,16 @@ function matrixHTML(orders,{compact=false}={}){
   if(!ps.length)return `<div class="empty">まだ注文はありません</div>`;
   return ps.map(p=>{
     let sub=0,pcs=0;
-    const rows=[];
+    const rows=[],items=[];
     p.designs.forEach(dz=>(p.colorByDesign?p.colorByDesign[dz]:p.colors).forEach(c=>{
       const r=m[p.id]?.[dz]?.[c];if(!r&&compact)return;if(!r)return;
       const n=p.sizes.reduce((s,z)=>s+(r[z]||0),0);const amt=p.sizes.reduce((s,z)=>s+(r[z]||0)*unitPrice(p.id,z),0);sub+=amt;pcs+=n;
       rows.push(`<tr><td class="l">${esc(dz)}</td><td class="l"><span class="sw" style="display:inline-block;vertical-align:-3px;background:${COLORS[c]}"></span> ${esc(c)}</td>${p.sizes.map(z=>r[z]?`<td class="n">${r[z]}</td>`:`<td class="z">−</td>`).join('')}<td><b>${n}</b></td><td class="num">${yen(amt)}</td></tr>`);
+      items.push(`<li><div><span class="sw" style="background:${COLORS[c]}"></span><b>${esc(c)}</b> <span class="muted">${esc(dz)}</span></div><div class="ml-sz">${p.sizes.filter(z=>r[z]).map(z=>`<span>${z}<b>×${r[z]}</b></span>`).join('')}</div><div class="ml-t">${n}点 ${yen(amt)}</div></li>`);
     }));
-    return `<div style="margin-bottom:14px;overflow:auto"><div class="row"><b>${p.no} ${p.name}</b><span class="muted">${yen(p.price)}${p.price3L?`（3L ${yen(p.price3L)}）`:''}</span><div class="spacer"></div><span class="muted">小計</span><b>${pcs}点 ${yen(sub)}</b></div>
-      <table class="matrix" style="margin-top:4px"><tr><th>デザイン</th><th>カラー</th>${p.sizes.map(z=>`<th>${z}</th>`).join('')}<th>数</th><th>金額</th></tr>${rows.join('')}</table></div>`;
+    return `<div class="mx"><div class="row"><b>${p.no} ${p.name}</b><span class="muted">${yen(p.price)}${p.price3L?`（3L ${yen(p.price3L)}）`:''}</span><div class="spacer"></div><span class="muted">小計</span><b>${pcs}点 ${yen(sub)}</b></div>
+      <div class="mx-tbl"><table class="matrix" style="margin-top:4px"><tr><th>デザイン</th><th>カラー</th>${p.sizes.map(z=>`<th>${z}</th>`).join('')}<th>数</th><th>金額</th></tr>${rows.join('')}</table></div>
+      <ul class="mlist">${items.join('')}</ul></div>`;
   }).join('');
 }
 function renderLead(){
@@ -999,7 +1098,7 @@ function renderLead(){
   const remind=`【チーバくん WARM BIZ】部署コードのお知らせ\n${deptLabel(d)} の部署コードは「${d.code}」です。\n仮注文の方は、アプリの注文履歴からこのコードを入力してください。入力するまで正式注文になりません。\n締切：${fmtD(d.deadline)}　幹事：${d.lead}`;
   $('#app').innerHTML=`
     <div class="row"><h1 style="margin:0">${esc(deptLabel(d))}</h1><span class="tag ${cls}">${st}</span><div class="spacer"></div>
-      <select id="leadSel" class="btn ghost sm">${S.depts.map(x=>`<option value="${x.id}" ${x.id===d.id?'selected':''}>幹事を切り替え：${esc(deptLabel(x))}</option>`).join('')}</select></div>
+      <select id="leadSel" class="btn ghost sm lead-sel">${S.depts.map(x=>`<option value="${x.id}" ${x.id===d.id?'selected':''}>幹事を切り替え：${esc(deptLabel(x))}</option>`).join('')}</select></div>
     <p class="muted">幹事のお仕事は「部署コードを伝える」「締切日に確定ボタンを押す」「届いた商品を配る」の3つだけです。集金・集計・FAX記入は不要です。部署コード：<b style="font-size:16px;letter-spacing:.08em;color:var(--ink)">${esc(d.code)}</b></p>
     ${pend.length&&d.status==='open'?`<div class="note" style="margin-bottom:12px"><span class="tag red">仮注文 ${pend.length}件</span> 同じ所属を選んで、部署コードをまだ入力していない方がいます：<b>${pend.map(o=>esc(o.staffName)).join('、')}</b>（${yen(pend.reduce((s,o)=>s+o.total,0))}）<br>コードが入力されるまで、この集計には入りません。部署コード <b>${esc(d.code)}</b> を伝えてください。
       <div class="row" style="margin-top:8px"><button class="btn sm" id="cpRemind">お知らせ文をコピー</button></div></div>`:''}
@@ -1021,7 +1120,7 @@ function renderLead(){
       <div class="row" style="border-top:2px solid var(--ink);padding-top:10px"><b>合計 ${t.pcs}点</b><div class="spacer"></div>商品 ${yen(t.goods)} ＋ 送料 ${yen(t.ship)}　<b style="font-size:20px">${yen(t.goods+t.ship)}</b></div>
       ${t.ship?`<p class="muted">送料 ${yen(SHIP)} は確定時に参加者 ${t.people} 人で均等割り（1人 ${yen(t.shipShare)}）し、各自のカードに追加請求する設定です。</p>`:''}
     </div>
-    <div class="row" style="margin-top:14px">
+    <div class="row acts" style="margin-top:14px">
       ${d.status==='open'?`<button class="btn red" id="confirmBtn" ${t.pcs?'':'disabled'}>受付を締め切って、イシワタへ発注を確定する</button>`:`<span class="tag ${cls}">発注番号 ${d.orderNo} で確定済み</span>`}
       <button class="btn ghost" id="sheetBtn">発注書を表示（FAX用紙と同じ形式）</button></div>
     <p class="muted">確定すると、全員のカード与信が売上確定され、イシワタに部署単位の発注データが送られます（FAX送信は不要）。</p>`;
@@ -1030,7 +1129,7 @@ function renderLead(){
   }
   if(leadTab==='members'){
     const all=[...S.orders.filter(o=>o.deptId===d.id),...pend];
-    body.innerHTML=`<div class="card" style="overflow:auto"><table><tr><th>受付番号</th><th>お名前</th><th>内容</th><th class="num">金額</th><th>状態</th><th>注文日時</th></tr>
+    body.innerHTML=`<div class="card st-card"><table class="stack"><tr><th>受付番号</th><th>お名前</th><th>内容</th><th class="num">金額</th><th>状態</th><th>注文日時</th></tr>
       ${all.map(o=>`<tr style="${o.status==='cancelled'?'opacity:.45':''}"><td>${o.no}</td><td><b>${esc(o.staffName)}</b></td><td>${o.items.map(i=>`${P(i.pid).name}（${esc(i.color)}・${i.size}）×${i.qty}`).join('<br>')}</td><td class="num">${yen(o.total)}</td><td>${o.status==='cancelled'?'<span class="tag gray">取消</span>':o.status==='pending'?'<span class="tag red">仮注文</span><div class="muted">コード未入力・集計外</div>':`<span class="tag ok">正式・カード決済済</span><div class="muted">末尾${o.last4}${o.linkedAt?'・後からコード入力':''}</div>`}</td><td class="muted">${fmtDT(o.paidAt)}</td></tr>`).join('')}
       </table></div>
       <div class="note green" style="margin-top:10px">全員がカードで支払い済みのため、<b>部署内での集金・振込は不要</b>です。届いた商品は個人ごとに袋分け・名前ラベル付きで届く想定です（配布リストは印刷できます）。</div>
@@ -1114,10 +1213,10 @@ function renderAdmin(){
   document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.at;render()});
   const body=$('#adBody');
   if(adminTab==='depts'){
-    body.innerHTML=`<div class="card" style="overflow:auto"><table><tr><th>部署</th><th>幹事</th><th>締切</th><th class="num">人数</th><th class="num">点数</th><th class="num">商品合計</th><th class="num">送料</th><th>状態</th><th></th></tr>
+    body.innerHTML=`<div class="card st-card"><table class="stack"><tr><th>部署</th><th>幹事</th><th>締切</th><th class="num">人数</th><th class="num">点数</th><th class="num">商品合計</th><th class="num">送料</th><th>状態</th><th></th></tr>
       ${all.map(({d,goods,pcs,people,ship})=>{const [st,cls]=STATUS[d.status];const next={ordered:['production','製造開始'],production:['shipped','発送済にする']}[d.status];
         return `<tr><td><b>${esc(d.org)}</b><br>${esc(d.name===WHOLE?'（会社・団体全体）':d.name)}<div class="muted">${d.orderNo||'コード '+esc(d.code)}</div></td><td>${esc(d.lead)}</td><td>${fmtD(d.deadline)}</td><td class="num">${people}</td><td class="num">${pcs}</td><td class="num">${yen(goods)}</td><td class="num">${ship?yen(ship):'無料'}</td><td><span class="tag ${cls}">${st}</span></td>
-        <td class="row" style="gap:4px;border:none"><button class="btn ghost sm" data-sheet="${d.id}">発注書</button>${next?`<button class="btn sm" data-next="${d.id}" data-to="${next[0]}">${next[1]}</button>`:''}</td></tr>`}).join('')}
+        <td class="row td-acts" style="gap:4px;border:none"><button class="btn ghost sm" data-sheet="${d.id}">発注書</button>${next?`<button class="btn sm" data-next="${d.id}" data-to="${next[0]}">${next[1]}</button>`:''}</td></tr>`}).join('')}
       </table></div>
       <div class="note blue" style="margin-top:10px">発送は従来どおり<b>部署単位の1梱包</b>。中身は個人別に袋分け（受付番号・氏名ラベル）して同梱します。</div>
       <div class="row" style="margin-top:10px"><button class="btn ghost" id="csv">発送・注文データをCSVで出力</button></div>`;
@@ -1135,7 +1234,7 @@ function renderAdmin(){
     body.innerHTML=`<p class="muted">確定済み・受付中を含む全部署の合計です。そのまま仕入・刺繍・プリントの手配数量になります。</p><div class="card">${matrixHTML(paidOrders)}</div>`;
   }
   if(adminTab==='orders'){
-    body.innerHTML=`<div class="card" style="overflow:auto"><table><tr><th>受付番号</th><th>部署</th><th>氏名</th><th>内容</th><th class="num">金額</th><th>決済</th></tr>
+    body.innerHTML=`<div class="card st-card"><table class="stack"><tr><th>受付番号</th><th>部署</th><th>氏名</th><th>内容</th><th class="num">金額</th><th>決済</th></tr>
       ${S.orders.map(o=>{const d=o.deptId?dept(o.deptId):null;return `<tr style="${o.status==='cancelled'?'opacity:.45':''}"><td>${o.no}</td><td>${d?esc(deptLabel(d)):`<span class="tag red">コード未入力</span><div class="muted">自己申告：${esc(o.pickOrg||'')} ${esc(o.pickUnit||'')}</div>`}</td><td>${esc(o.staffName)}</td><td>${o.items.map(i=>`${P(i.pid).name}／${esc(i.design)}／${esc(i.color)}／${i.size}×${i.qty}`).join('<br>')}</td><td class="num">${yen(o.total)}</td><td>${o.status==='paid'?`<span class="tag ok">正式・カード</span> ${o.last4}`:o.status==='pending'?'<span class="tag red">仮注文・仮押さえ</span>':'<span class="tag gray">取消</span>'}</td></tr>`}).join('')}</table></div>`;
   }
 }
