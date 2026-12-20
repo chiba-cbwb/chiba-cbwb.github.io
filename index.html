@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 チーバくん WARM BIZ 注文アプリ（デモ）</title>
+<meta name="claude:search" content="職場で着るウェアのカタログ注文デモアプリ。トップページで部署コードを入力して参加するか、コードなしで先に仮注文して後からコードを入力でき、所属の種類・勤務先・部署（部署なしの会社・団体全体も可）はプルダウンで選ぶ。商品のデザイン・色・サイズを選び、個人ごとに模擬クレジット決済し、部署単位で集計・発注確定できる。幹事用の集計表（発注書形式）と受注側の管理画面もある。通販・オーダーシステム・受注管理のプロトタイプ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800;900&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbf6ee; --card:#fff; --ink:#3b2a1e; --sub:#7a6858; --line:#eadfce;
+  --brand:#7a4a26; --accent:#d8322f; --accent2:#e9a04a; --ok:#2f8a57; --warn:#c77700;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.demo-bar{background:#3b2a1e;color:#fff;font-size:12px;padding:6px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.demo-bar .roles{display:flex;gap:4px;margin-left:auto}
+.demo-bar button{background:transparent;border:1px solid #8a7766;color:#fff;border-radius:999px;padding:3px 12px;font-size:12px}
+.demo-bar button.on{background:#fff;color:#3b2a1e;border-color:#fff;font-weight:700}
+.demo-bar .reset{border-style:dashed;opacity:.8}
+header.app{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header.app .in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.logo{font-weight:800;font-size:18px;color:var(--brand);letter-spacing:.02em;line-height:1.2}
+.logo small{display:block;font-size:11px;color:var(--sub);font-weight:500}
+.logo .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--accent);margin-right:6px;vertical-align:1px}
+header.app nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.navbtn{background:none;border:none;padding:8px 10px;border-radius:10px;font-size:14px;color:var(--sub);position:relative}
+.navbtn.on{background:#f4ebdd;color:var(--ink);font-weight:700}
+.badge{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 5px;margin-left:4px;font-weight:700}
+main{max-width:1080px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 12px}
+h2{font-size:18px;margin:22px 0 10px}
+h3{font-size:16px;margin:0 0 8px}
+.muted{color:var(--sub);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.grid{display:grid;gap:14px}
+.cols2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.products{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:12px;padding:11px 18px;font-weight:700;background:var(--brand);color:#fff;font-size:15px}
+.btn.red{background:var(--accent)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:13px;border-radius:9px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.period{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.period .p{flex:1 1 180px;border-radius:12px;padding:10px 12px;background:#fff;border:1px solid var(--line);font-size:13px}
+.period .p b{display:block;font-size:14px}
+.period .p.now{border:2px solid var(--accent2);background:#fff8ec}
+.period .p.done{opacity:.5}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#f4ebdd;color:var(--brand)}
+.tag.red{background:#fde4e3;color:var(--accent)}
+.tag.ok{background:#e1f3e8;color:var(--ok)}
+.tag.warn{background:#fff0d6;color:var(--warn)}
+.tag.gray{background:#eee;color:#777}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;text-align:left;padding:0}
+.pcard:hover{box-shadow:0 6px 20px rgba(122,74,38,.12);transform:translateY(-1px)}
+.pcard .img{background:linear-gradient(160deg,#fff7ea,#f3e6d2);aspect-ratio:1/0.85;display:flex;align-items:center;justify-content:center;position:relative}
+.pcard .img svg{width:70%;height:auto}
+.pcard .img .tag{position:absolute;top:10px;left:10px}
+.pcard .body{padding:12px 14px 14px}
+.pcard .name{font-weight:800;font-size:16px}
+.pcard .price{color:var(--accent);font-weight:800;font-size:18px}
+.pcard .price small{font-size:11px;color:var(--sub);font-weight:500}
+.swatches{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.sw{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.pcard.closed{opacity:.55}
+.pic{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.pic img{width:100%;height:100%;object-fit:cover}
+.pcard .img .pic svg{width:70%}
+.detail .img{min-height:260px}
+.detail .img .pic img{border-radius:10px;object-fit:contain;max-height:420px}
+.photos{display:flex;gap:6px;margin-top:8px;overflow-x:auto}
+.photos img{height:110px;border-radius:10px;object-fit:cover;flex:none}
+.hero{position:relative;border-radius:18px;overflow:hidden;margin-bottom:14px;min-height:150px;background:linear-gradient(120deg,#f6e3c4,#f9d9b4 45%,#f4c9a6);display:flex;align-items:flex-end}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-text{position:relative;padding:18px 22px;background:linear-gradient(90deg,rgba(255,250,242,.92),rgba(255,250,242,.6) 70%,transparent);width:100%}
+.hero-title{font-size:28px;font-weight:900;color:var(--brand);line-height:1.15}
+.hero-sub{font-family:Georgia,serif;font-style:italic;color:var(--brand);font-size:16px}
+.hero-catch{font-weight:700;margin-top:4px}
+/* ---------- トップページ（カタログの雰囲気） ---------- */
+body{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main:has(.top-hero){max-width:none;padding:0}
+.top-hero{background:
+  radial-gradient(circle at 92% 18%,#f6c9a0 0 90px,transparent 91px),
+  radial-gradient(circle at 4% 88%,#f9dcb8 0 120px,transparent 121px),
+  radial-gradient(#e8b98c 1.6px,transparent 2px) 0 0/16px 16px,
+  #fbf0df;padding:28px 16px 34px;position:relative;overflow:hidden}
+.top-hero::before,.top-hero::after{content:"";position:absolute;width:70px;height:70px;border-radius:0 70% 0 70%;background:#e9a04a;opacity:.55;transform:rotate(25deg)}
+.top-hero::before{top:14px;left:46%}.top-hero::after{bottom:24px;right:38%;background:#d8322f;opacity:.35;width:50px;height:50px;transform:rotate(-30deg)}
+.top-in{max-width:1180px;margin:0 auto;display:grid;gap:26px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start;position:relative;z-index:1}
+@media(max-width:860px){.top-in{grid-template-columns:minmax(0,1fr)}}
+.limited{display:inline-block;background:#6b4423;color:#fff;font-weight:800;font-size:14px;padding:4px 12px;border-radius:6px}
+.wb{font-size:clamp(52px,9vw,96px);font-weight:900;color:#5b3a1e;margin:6px 0 0;line-height:1;letter-spacing:.01em}
+.wb2{font-size:clamp(24px,3.6vw,36px);font-weight:900;color:#5b3a1e;line-height:1.2}
+.aw{font-family:"Caveat",cursive;font-size:clamp(28px,3.6vw,40px);color:#8a5a2e;line-height:1;margin-top:2px}
+.catch{font-weight:800;font-size:17px;margin:12px 0 14px;color:#4a3020}
+.sched{background:#a7744a;color:#fff;border-radius:16px;padding:12px 14px;max-width:520px}
+.sched-h{text-align:center;font-weight:700;margin-bottom:6px}.sched-h b{font-size:24px;margin:0 4px}
+.sched-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;padding:3px 0}
+.sched-r span{background:#fbe3a8;color:#6b4423;font-weight:800;border-radius:999px;padding:1px 10px;font-size:12px;min-width:84px;text-align:center}
+.sched-r em{font-style:normal;font-size:12px;opacity:.9}
+.sched-r i{font-style:normal;background:#d8322f;border-radius:999px;padding:0 8px;font-size:11px;font-weight:800}
+.sched-r.past{opacity:.55}.sched-r.now{font-weight:800}
+.hero-pics{display:flex;gap:10px;margin-top:16px}
+.hero-pics>div{flex:1;max-width:150px;aspect-ratio:1;background:rgba(255,255,255,.55);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:8px}
+.hero-pics svg{width:90%}
+.start{background:#fff;border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(107,68,35,.15);border:2px solid #f1d9b5}
+.start h2{margin:0 0 6px;font-size:24px;color:#5b3a1e}
+.start select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:16px;appearance:auto}
+.start select:disabled{background:#f6f2ec;color:#aaa}
+.start .field input{font-size:16px}
+select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #e9a04a;outline-offset:2px}
+.grp{background:#f2faf5;border:1px solid #cbe8d5;border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.demo-hint{border-top:1px dashed var(--line);padding-top:8px;margin-bottom:0}
+.band{max-width:1180px;margin:0 auto;padding:30px 16px 6px}
+.sec{font-size:26px;color:#5b3a1e;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--accent)}
+.lead{margin:0 0 14px;color:var(--sub)}
+.howto{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.hw{background:#fff;border:2px solid #3b2a1e;border-radius:16px;padding:14px;position:relative}
+.hw .num{position:absolute;top:-14px;left:12px;width:32px;height:32px;border-radius:50%;background:#3b2a1e;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+.hw b{display:block;font-size:17px;margin-top:6px}.hw p{margin:4px 0 0;font-size:14px;color:var(--sub)}
+.compare{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:16px}
+.compare>div{border-radius:16px;padding:12px 16px;background:#f3ede4}
+.compare .new{background:#fff3e0;border:2px solid var(--accent2)}
+.compare h3{margin:0}.compare ul{margin:6px 0 0;padding-left:20px}
+.lineup{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.lu{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;text-align:left}
+.lu:hover{box-shadow:0 6px 18px rgba(122,74,38,.14)}
+.lu.closed{opacity:.55}
+.lu-img{aspect-ratio:1;background:linear-gradient(160deg,#fff7ea,#f3e6d2);border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.lu-img svg{width:78%}.lu-img .tag{position:absolute;top:8px;left:8px}
+.lu-no{font-size:12px;color:var(--sub);margin-top:6px}.lu-name{font-weight:800;line-height:1.3}
+.lu-price{color:var(--accent);font-weight:900;font-size:18px}.lu-price small{font-size:11px;color:var(--sub);font-weight:500}
+.who{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.whoc{background:#fff;border-radius:16px;padding:14px;border-top:6px solid var(--accent2)}
+.whoc:first-child{border-top-color:var(--accent)}
+.whoc b{font-size:16px}.whoc p{margin:6px 0 0;font-size:14px}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.faq summary{font-weight:800;cursor:pointer}.faq p{margin:8px 0 0;font-size:14px}
+.top-foot{max-width:1180px;margin:30px auto 0;padding:18px 16px 40px;border-top:3px solid #3b2a1e;font-size:13px}
+.top-foot>div{margin-bottom:4px}
+/* トップのイメージ写真：AI写真をカタログの色味に寄せる額縁 */
+.hero-photo{position:relative;margin:4px 0 22px;max-width:560px;padding:10px;background:#fff;border-radius:26px;box-shadow:0 14px 34px rgba(107,68,35,.20);transform:rotate(-1.2deg)}
+.hp-frame{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:3/2;background:linear-gradient(160deg,#fff7ea,#f3e6d2)}
+.hp-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.92) sepia(.10) contrast(1.02)}
+.hp-frame::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(251,240,223,0) 55%,rgba(107,68,35,.28)),radial-gradient(circle at 15% 10%,rgba(255,226,180,.25),transparent 60%)}
+.hp-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4%;padding:8%}
+.hp-fallback>div{flex:1}.hp-fallback svg{width:100%}
+.hero-photo.ok .hp-fallback{display:none}
+.hp-tag{position:absolute;left:12px;bottom:12px;z-index:1;background:#fff;color:#5b3a1e;font-weight:900;border-radius:999px;padding:4px 14px;font-size:15px;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.hp-tag small{font-size:10px;font-weight:500}
+.hero-photo figcaption{position:absolute;right:22px;bottom:18px;z-index:1;font-size:11px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.hero-photo:not(.ok) figcaption{display:none}
+.leaf{position:absolute;display:block;border-radius:0 70% 0 70%;pointer-events:none}
+.leaf.a{width:54px;height:54px;background:#e9a04a;top:-18px;right:28px;transform:rotate(30deg)}
+.leaf.b{width:38px;height:38px;background:#d8322f;top:6px;right:-12px;transform:rotate(-20deg);opacity:.85}
+.leaf.c{width:30px;height:30px;background:#9a6a3a;bottom:-10px;left:-8px;transform:rotate(60deg);opacity:.8}
+@media(prefers-reduced-motion:no-preference){.hero-photo{transition:transform .3s}.hero-photo:hover{transform:rotate(0)}}
+.seg{display:flex;gap:4px;background:#f4ebdd;border-radius:12px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;border:none;background:none;border-radius:9px;padding:10px 6px;font-weight:800;font-size:14px;color:var(--sub);min-height:44px}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.codebox{background:#fff8ec;border:2px dashed var(--accent2);border-radius:12px;padding:10px 12px}
+.codebox label{display:block;font-weight:800;font-size:13px;margin-bottom:6px}
+.codebox input{flex:1;min-width:0;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.pendbar{border:2px solid var(--accent);background:#fff6f5}
+.bigcode{font-size:40px;font-weight:900;letter-spacing:.12em;background:#fff8ec;border:2px dashed var(--accent2);border-radius:14px;padding:10px;margin:10px 0}
+@media(max-width:600px){
+  .seg button{font-size:12px}
+  .hero-pics{display:none}
+  .top-hero{padding-top:18px}
+  .lineup{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lu-name{font-size:14px}.lu-price{font-size:16px}
+  .sched-r{font-size:13px}.sched-r span{min-width:74px}
+}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(40,25,15,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:760px){.overlay{align-items:center}}
+.modal{background:#fff;width:100%;max-width:820px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px}
+@media(min-width:760px){.modal{border-radius:18px}}
+.modal .close{float:right;background:#f4ebdd;border:none;border-radius:50%;width:34px;height:34px;font-size:18px}
+.detail{display:grid;gap:18px;grid-template-columns:1fr}
+@media(min-width:760px){.detail{grid-template-columns:1fr 1.1fr}}
+.detail .img{background:linear-gradient(160deg,#fff7ea,#f3e6d2);border-radius:14px;display:flex;align-items:center;justify-content:center;padding:20px}
+.detail .img svg{width:85%;max-width:300px}
+.opt{margin:12px 0}
+.opt label.t{display:block;font-weight:700;font-size:13px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.chip.on{border-color:var(--brand);background:#fff7ea;font-weight:700;box-shadow:inset 0 0 0 1px var(--brand)}
+.chip .sw{width:14px;height:14px}
+.qty{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.qty button{border:none;background:#f7f0e4;width:38px;height:38px;font-size:18px}
+.qty span{min-width:44px;text-align:center;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:middle}
+th{background:#faf3e8;font-weight:700;white-space:nowrap}
+td.num,th.num{text-align:right}
+td.c,th.c{text-align:center}
+.size-table th,.size-table td{text-align:center;padding:4px 6px}
+.note{background:#fff8ec;border:1px solid #f1d9ad;border-radius:12px;padding:10px 12px;font-size:13px}
+.note.blue{background:#eef5fb;border-color:#cfe1f0}
+.note.green{background:#eef8f1;border-color:#cbe8d5}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.field{margin:10px 0}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.field input,.field select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+.field input:focus{outline:none;border-color:var(--accent2)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi .l{font-size:12px;color:var(--sub)}
+.kpi .v{font-size:22px;font-weight:800}
+.kpi .v small{font-size:12px;font-weight:500}
+.bar{height:10px;background:#f1e7d8;border-radius:5px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.line-item{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.line-item svg{width:56px;height:56px;flex:none;background:#fbf3e6;border-radius:10px;padding:4px}
+.line-item .meta{flex:1;font-size:13px}
+.line-item .meta b{font-size:14px}
+.steps{display:flex;gap:6px;margin:6px 0 14px;flex-wrap:wrap}
+.steps span{font-size:12px;padding:4px 10px;border-radius:999px;background:#eee;color:#777}
+.steps span.on{background:var(--brand);color:#fff}
+.steps span.done{background:#e1f3e8;color:var(--ok)}
+.matrix th,.matrix td{text-align:center;border:1px solid var(--line);padding:4px 6px}
+.matrix td.l{text-align:left;white-space:nowrap}
+.matrix td.z{color:#ccc}
+.matrix td.n{font-weight:800;background:#fff7ea}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#3b2a1e;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.cardform{background:linear-gradient(135deg,#40342a,#7a4a26);color:#fff;border-radius:14px;padding:14px}
+.cardform input{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff}
+.cardform input::placeholder{color:rgba(255,255,255,.55)}
+.cardform label{color:#f5e6d3}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px;overflow:auto}
+.tabs button{background:none;border:none;padding:8px 14px;border-bottom:3px solid transparent;font-weight:700;color:var(--sub);white-space:nowrap}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+.empty{text-align:center;padding:30px;color:var(--sub)}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;font-size:13px}
+.flow div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+.flow div b{display:block;color:var(--brand)}
+.sheet{font-size:12px}
+.sheet h3{font-size:15px}
+.sheet .hd{display:flex;justify-content:space-between;border-bottom:3px solid var(--ink);padding-bottom:6px;margin-bottom:8px}
+@media print{
+  body *{visibility:hidden}
+  .printable,.printable *{visibility:visible}
+  .printable{position:absolute;left:0;top:0;width:100%}
+  .noprint{display:none!important}
+  .overlay{background:none;position:static}
+  .modal{max-height:none;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="demo-bar noprint">
+  <span>デモ版：データはこのブラウザ内だけに保存されます。決済は模擬で、実際の請求は発生しません。</span>
+  <div class="roles">
+    <button data-role="staff">職員（個人）</button>
+    <button data-role="lead">部署の幹事</button>
+    <button data-role="admin">イシワタ（受注側）</button>
+    <button class="reset" id="resetBtn">データを初期化</button>
+  </div>
+</div>
+<header class="app noprint"><div class="in" id="hdr"></div></header>
+<main id="app"></main>
+<div id="modalRoot"></div>
+
+<script>
+/* =====================================================================
+   ★ 差し替え設定（ここだけ編集すれば、タイトルと画像を入れ替えられます）
+   ---------------------------------------------------------------------
+   ・画像は、この index.html と同じ場所にある「images」フォルダに置きます。
+   ・ファイルが無い／名前が違う場合は、自動で仮のイラストが表示されます。
+   ・商品のカラー別画像は「images/p1_ネイビー.jpg」のように
+     「商品番号_カラー名.jpg」で置くと、色を選んだときに切り替わります。
+   ===================================================================== */
+const CONFIG = {
+  // 主タイトル・サブタイトル（ヘッダーとカタログ上部に表示）
+  title:    '2026 チーバくん WARM BIZ',
+  subtitle: 'Autumn & Winter',
+  catch:    'この冬大活躍！ 職場で着られるチーバくんウェア',
+  // カタログ上部のメインビジュアル（横長の写真がおすすめ）
+  heroImage: 'images/top-photo.jpg',
+  // トップページのイメージ写真（AI生成のフリース着用写真。横長 3:2 推奨）。無い場合は商品イラストを表示
+  topImage: 'images/top-photo.jpg',
+  topImageNote: '※イメージ（AI生成）',
+  // 画像の拡張子（jpg / png / webp）
+  ext: 'jpg',
+  // 商品ごとの画像（p1〜p8 は カタログの①〜⑧）
+  //   main   : 一覧や詳細で表示するメイン画像
+  //   photos : 詳細画面に並べる着用イメージ写真（何枚でも可）
+  products: {
+    p1: { main:'images/p1.jpg', photos:['images/p1_photo1.jpg','images/p1_photo2.jpg'] }, // ①フリース
+    p2: { main:'images/p2.jpg', photos:['images/p2_photo1.jpg'] }, // ②トレーナー
+    p3: { main:'images/p3.jpg', photos:['images/p3_photo1.jpg'] }, // ③ドライ長袖ポロシャツ
+    p4: { main:'images/p4.jpg', photos:['images/p4_photo1.jpg'] }, // ④カーディガン
+    p5: { main:'images/p5.jpg', photos:['images/p5_photo1.jpg'] }, // ⑤スタッフジャケット
+    p6: { main:'images/p6.jpg', photos:['images/p6_photo1.jpg'] }, // ⑥ドライポロシャツ
+    p7: { main:'images/p7.jpg', photos:['images/p7_photo1.jpg'] }, // ⑦ドライ長袖Tシャツ
+    p8: { main:'images/p8.jpg', photos:['images/p8_photo1.jpg'] }, // ⑧チャリティー
+  },
+};
+
+/* ================= マスタデータ（2026 WARM BIZ カタログより） ================= */
+const TODAY = new Date('2026-12-20T10:00:00+09:00'); // デモ用の「今日」
+const PERIODS = [
+  {id:1,name:'第1回受付',from:'2026-09-25',to:'2026-10-26',deliver:'2026-12-01'},
+  {id:2,name:'第2回受付',from:'2026-10-27',to:'2026-11-25',deliver:'2026-12-28'},
+  {id:3,name:'最終受付',from:'2026-11-26',to:'2026-12-25',deliver:'2027-02-05'},
+];
+const COLORS = {
+  'オフホワイト':'#efece4','ネイビー':'#25304d','ブラック':'#1d1d1f','レッド':'#d8322f','グレー':'#b9babb',
+  'オートミール':'#d9d3c7','ディープネイビー':'#1f2742','アーミーグリーン':'#3e4a2f','スモークブラック':'#3c3c3e','杢グレー':'#a9aaac','バーガンディ':'#7a2232',
+  'メトロブルー':'#2c3d7a','ライトベージュ':'#ece5d6','ライトパープル':'#b9a4d9',
+  'アッシュ':'#d6d6d4','スモーキーグリーン':'#7f9c8c',
+  'ライム':'#9ad13b','シルバーグレー':'#c2c4c6','パープル':'#4b3a8c',
+  'ホワイト':'#f7f7f7','ダークグレー':'#55575a','インディゴ':'#2a4d8f',
+  'ヘイジーブルー':'#6f87a0','グレージュ':'#d6d1c6','バナナ':'#f0b740',
+};
+const EMB = ['横向き刺繍','おてふり刺繍'];
+const SZ6 = ['SS','S','M','L','LL','3L'];
+const PRODUCTS = [
+  {id:'p1',no:'①',name:'フリース',shape:'jacket',price:5610,designs:EMB,
+    colors:['オフホワイト','ネイビー','ブラック','レッド','グレー'],sizes:['S','M','L','XL','XXL'],
+    spec:'男女兼用／ポリエステル100%／サイドポケット付き・黒パイピング',
+    chart:{'身丈':[63,66,69,72,74],'身巾':[49,52,55,59,63],'肩巾':[43,44.5,46,48,50],'袖丈':[57,60.5,62,63.5,64.5]}},
+  {id:'p2',no:'②',name:'トレーナー',shape:'crew',price:2970,designs:['プリント（CHIBA）'],
+    colors:['オートミール','ディープネイビー','アーミーグリーン','スモークブラック','杢グレー','バーガンディ'],newColor:'スモークブラック',sizes:['S','M','L','XL','2XL'],
+    spec:'男女兼用／綿100%（杢グレー・オートミール：綿93% ポリ7%）／裏毛',
+    chart:{'身丈':[64,67,70,73,76],'身巾':[47,50,53,56,59],'肩巾':[41,44,47,50,53],'袖丈':[61,62,63,63,64]}},
+  {id:'p3',no:'③',name:'ドライ長袖ポロシャツ',shape:'lpolo',price:2750,price3L:2860,designs:[...EMB,'プリント'],
+    colors:['メトロブルー','ブラック','ライトベージュ'],sizes:SZ6,
+    spec:'男女兼用／ポリエステル100% メッシュ／吸汗速乾・UVカット・左胸ポケット',
+    chart:{'身丈':[62,65,68,71,74,77],'身巾':[44,47,50,53,56,60],'肩巾':[42,44,46,48,50,53],'袖丈':[57,59,60,61,62,63]}},
+  {id:'p4',no:'④',name:'カーディガン',shape:'cardigan',price:5280,designs:[...EMB,'プリント（Enjoy every day）'],
+    colors:['アッシュ','ブラック','スモーキーグリーン'],sizes:['M','L','XL'],
+    spec:'男女兼用／綿100%（アッシュ：綿98% ポリ2%）／天竺',
+    chart:{'身丈':[70,73,76],'身巾':[56,59,62],'肩巾':[54,57,60],'袖丈':[61,62,63]}},
+  {id:'p5',no:'⑤',name:'スタッフジャケット',shape:'jacket',price:3740,designs:['プリント（CHIBA CHI-BA+KUN）'],
+    colors:['ネイビー','ライム','シルバーグレー','パープル','ブラック'],sizes:['S','M','L','XL','XXL'],
+    spec:'男女兼用／ポリエステル100% マイクロリップストップ／撥水・サイドポケット',
+    chart:{'身丈':[63,67,70,73,75],'身巾':[52,56,60,64,68],'肩巾':[42,45,48,51,54],'袖丈':[62,63,64,65,66]}},
+  {id:'p6',no:'⑥',name:'ドライポロシャツ',shape:'polo',price:2310,price3L:2530,designs:[...EMB,'プリント'],
+    colors:['メトロブルー','ライトパープル','ブラック','ネイビー','バーガンディ','ライトベージュ','アーミーグリーン'],sizes:SZ6,
+    spec:'男女兼用／ポリエステル100% メッシュ／吸汗速乾・UVカット・左胸ポケット',
+    chart:{'身丈':[62,65,68,71,74,77],'身巾':[44,47,50,53,56,60],'肩巾':[42,44,46,48,50,53],'袖丈':[19,20,21,22,23,25]}},
+  {id:'p7',no:'⑦',name:'ドライ長袖Tシャツ',shape:'long',price:2200,price3L:2420,designs:['左袖プリント'],
+    colors:['ホワイト','スモークブラック','ダークグレー','インディゴ','ネイビー'],newColor:'スモークブラック',sizes:SZ6,
+    spec:'男女兼用／ポリエステル100%／吸汗速乾・UVカット（インナー使いは小さめ推奨）',
+    chart:{'身丈':[62,65,68,71,74,77],'身巾':[42,45,48,51,54,58],'肩巾':[39,41,43,45,47,50],'袖丈':[58,60,61,62,63,64]}},
+  {id:'p8',no:'⑧',name:'チャリティー Tシャツ・ポロシャツ',shape:'tee',price:3300,designs:['Tシャツ','ポロシャツ'],
+    colors:['ヘイジーブルー','グレージュ','バナナ','バーガンディ','ネイビー','ダークグレー'],sizes:['S','M','L','XL(LL)'],
+    colorByDesign:{'Tシャツ':['ヘイジーブルー','グレージュ','バナナ'],'ポロシャツ':['バーガンディ','ネイビー','ダークグレー']},
+    onlyPeriod:1,spec:'BY YOUR SIDE／令和8年8月千葉県豪雨チャリティー（収益は全額寄付）',
+    chart:{'身丈':[65,69,73,77],'身巾':[49,52,55,58],'肩巾':[42,46,50,54],'袖丈':[19,20,22,24]}},
+];
+const FREE_SHIP = 28000, SHIP = 700;
+
+/* ================= 所属の一覧（プルダウンの中身） =================
+   本番では管理画面から追加・編集する想定。県庁以外の名称はデモ用の架空のサンプルです。 */
+const ORG_TYPES = [
+  {id:'pref',    label:'千葉県庁（本庁・出先機関）', unitLabel:'部・課'},
+  {id:'related', label:'県の関係団体（二次団体）',   unitLabel:'部署'},
+  {id:'school',  label:'学校（県立・市町村立・私立）', unitLabel:'職員室・事務室など'},
+  {id:'nursery', label:'保育園・幼稚園・こども園',   unitLabel:'園内のグループ'},
+  {id:'company', label:'企業・その他の団体',         unitLabel:'部署'},
+];
+const ORGS = [
+  {type:'pref',org:'千葉県庁 本庁舎',zip:'260-8667',addr:'千葉市中央区市場町1-1',units:['総務部 総務課','総務部 人事課','総合企画部 政策企画課','防災危機管理部 防災政策課','健康福祉部 健康福祉政策課','環境生活部 環境政策課','商工労働部 観光企画課','農林水産部 農林水産政策課','県土整備部 県土整備政策課','教育庁 教育総務課']},
+  {type:'pref',org:'千葉県 君津地域振興事務所',zip:'',addr:'',units:['総務課','地域振興課']},
+  {type:'pref',org:'千葉県 印旛健康福祉センター',zip:'',addr:'',units:['総務企画課','地域保健課']},
+  {type:'related',org:'ちば県民まちづくり財団',zip:'',addr:'',units:['総務部','事業部']},
+  {type:'related',org:'千葉県みどり環境公社',zip:'',addr:'',units:['管理課','業務課']},
+  {type:'school',org:'千葉県立ちば中央高等学校',zip:'260-0000',addr:'千葉市中央区（サンプル）',units:['職員室','事務室','保健室']},
+  {type:'school',org:'みなと市立なぎさ小学校',zip:'',addr:'',units:['職員室','事務室']},
+  {type:'school',org:'千葉県立はまかぜ特別支援学校',zip:'',addr:'',units:['職員室','事務室']},
+  {type:'nursery',org:'すくすく保育園',zip:'270-0000',addr:'千葉県船橋市（サンプル）',units:['園全体']},
+  {type:'nursery',org:'さくら幼稚園',zip:'',addr:'',units:['園全体']},
+  {type:'nursery',org:'ひまわりこども園',zip:'',addr:'',units:['園全体']},
+  {type:'company',org:'房総サンプル物産株式会社',zip:'',addr:'',units:['総務部','営業部','工場']},
+  {type:'company',org:'ちばサンプル信用組合',zip:'',addr:'',units:['本店 総務課','各支店']},
+];
+const typeOf=org=>(ORGS.find(o=>o.org===org)||{}).type||'company';
+const WHOLE='部署なし（全体でまとめる）';
+
+/* ================= 状態（localStorage） ================= */
+const KEY='chiba-order-demo-v3';
+function seed(){
+  const d = (id,code,org,name,lead,zip,addr,tel,deadline,status)=>({id,code,type:typeOf(org),org,name,lead,zip,addr,tel,fax:tel.replace(/\d$/,'9'),deadline,status,orderNo:status==='open'?null:'W26-'+id.toUpperCase()});
+  const depts=[
+    d('d1','SOMU26','千葉県庁 本庁舎','総務部 総務課','佐藤 美咲','260-8667','千葉市中央区市場町1-1','043-223-0000','2026-12-23','open'),
+    d('d2','KANKO26','千葉県庁 本庁舎','商工労働部 観光企画課','鈴木 健','260-8667','千葉市中央区市場町1-1','043-223-1111','2026-12-22','open'),
+    d('d3','CHUO26','千葉県立ちば中央高等学校','職員室','田中 裕子','260-0000','千葉市中央区（サンプル）','043-000-0000','2026-12-12','ordered'),
+    d('d4','SUKU26','すくすく保育園','園全体','松本 ゆり','270-0000','千葉県船橋市（サンプル）','047-000-0000','2026-12-24','open'),
+    d('d5','BOSO26','房総サンプル物産株式会社',WHOLE,'石井 誠','299-0000','千葉県市原市（サンプル）','0436-00-0000','2026-12-25','open'),
+  ];
+  const o=(deptId,staffName,items,daysAgo,last4,pend)=>{
+    const t=new Date(TODAY.getTime()-daysAgo*86400000);
+    const its=items.map(([pid,design,color,size,qty])=>({pid,design,color,size,qty,unit:unitPrice(pid,size)}));
+    const dd=depts.find(x=>x.id===deptId);
+    return {id:'o'+Math.random().toString(36).slice(2,8),no:null,uid:'u-'+staffName,deptId:pend?null:deptId,staffName,email:'',
+      pickType:pend?pend[0]:dd.type,pickOrg:pend?pend[1]:dd.org,pickUnit:pend?pend[2]:dd.name,
+      items:its,total:its.reduce((s,i)=>s+i.unit*i.qty,0),paidAt:t.toISOString(),last4,status:pend?'pending':'paid'};
+  };
+  const orders=[
+    o('d1','佐藤 美咲',[['p1','おてふり刺繍','ネイビー','M',1]],4,'4242'),
+    o('d1','高橋 直人',[['p6','横向き刺繍','メトロブルー','L',2],['p7','左袖プリント','ネイビー','L',1]],3,'1881'),
+    o('d1','伊藤 さくら',[['p4','プリント（Enjoy every day）','スモーキーグリーン','M',1]],3,'0005'),
+    o('d1','渡辺 翔',[['p5','プリント（CHIBA CHI-BA+KUN）','ブラック','XL',1],['p2','プリント（CHIBA）','スモークブラック','XL',1]],2,'4444'),
+    o('d1','山本 恵',[['p3','おてふり刺繍','ライトベージュ','S',1]],1,'5100'),
+    o('d2','鈴木 健',[['p1','横向き刺繍','グレー','L',1]],2,'4242'),
+    o('d2','中村 彩',[['p6','プリント','ライトパープル','S',1]],1,'3333'),
+    o('d3','田中 裕子',[['p1','おてふり刺繍','オフホワイト','S',1],['p6','おてふり刺繍','ネイビー','M',1]],10,'4242'),
+    o('d3','小林 大輔',[['p5','プリント（CHIBA CHI-BA+KUN）','ネイビー','L',2],['p1','横向き刺繍','ブラック','XL',1]],9,'7777'),
+    o('d3','加藤 由美',[['p4','おてふり刺繍','アッシュ','M',1],['p2','プリント（CHIBA）','オートミール','M',1]],9,'2222'),
+    o('d3','吉田 拓也',[['p1','横向き刺繍','ネイビー','XXL',2],['p3','横向き刺繍','メトロブルー','3L',2]],8,'9090'),
+    o('d3','山口 恵子',[['p7','左袖プリント','ホワイト','M',3]],8,'1234'),
+    o('d4','松本 ゆり',[['p5','プリント（CHIBA CHI-BA+KUN）','ライム','M',1],['p7','左袖プリント','インディゴ','M',1]],2,'4242'),
+    o('d4','井上 あや',[['p5','プリント（CHIBA CHI-BA+KUN）','ライム','S',1]],1,'6060'),
+    o('d4','木村 なな',[['p6','おてふり刺繍','ライトパープル','M',2]],1,'8181'),
+    o('d5','石井 誠',[['p5','プリント（CHIBA CHI-BA+KUN）','ネイビー','L',3],['p1','横向き刺繍','ネイビー','L',2]],3,'4242'),
+    o('d5','森田 亮',[['p5','プリント（CHIBA CHI-BA+KUN）','ネイビー','XL',2]],2,'5151'),
+    // 仮注文（部署コード未入力）
+    o(null,'小川 健太',[['p6','横向き刺繍','ネイビー','L',1]],1,'3141',['pref','千葉県庁 本庁舎','総務部 総務課']),
+    o(null,'原田 智子',[['p4','おてふり刺繍','アッシュ','M',1]],0,'2718',['pref','千葉県庁 本庁舎','総務部 総務課']),
+    o(null,'藤井 拓',[['p2','プリント（CHIBA）','杢グレー','L',1]],0,'1618',['company','房総サンプル物産株式会社','']),
+  ];
+  orders.forEach((x,i)=>x.no='A'+String(2601+i));
+  return {role:'staff',staff:null,cart:[],depts,orders,leadDept:'d1',seq:2700};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.depts) S=seed();
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+
+/* ================= ユーティリティ ================= */
+const $=s=>document.querySelector(s);
+const yen=n=>'¥'+Number(n).toLocaleString('ja-JP');
+function P(id){return PRODUCTS.find(p=>p.id===id)}
+function dept(id){return S.depts.find(d=>d.id===id)}
+function deptLabel(d){return d.name===WHOLE?`${d.org}（全体）`:`${d.org} ${d.name}`}
+function myDept(){return S.staff&&S.staff.deptId?dept(S.staff.deptId):null}
+function byCode(c){c=String(c||'').trim().toUpperCase();return c?S.depts.find(d=>d.code===c):null}
+function newUid(){return 'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+function unitPrice(pid,size){const p=P(pid);return size==='3L'&&p.price3L?p.price3L:p.price}
+const fmtD=s=>{const d=new Date(s);return `${d.getMonth()+1}/${d.getDate()}`};
+const fmtDT=s=>{const d=new Date(s);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function currentPeriod(){return PERIODS.find(p=>TODAY>=new Date(p.from)&&TODAY<=new Date(p.to+'T23:59:59'))||PERIODS[2]}
+function isAvailable(p){return !p.onlyPeriod||p.onlyPeriod===currentPeriod().id}
+function deptOrders(id){return S.orders.filter(o=>o.deptId===id&&o.status==='paid')}
+function deptTotals(id){
+  const os=deptOrders(id);const goods=os.reduce((s,o)=>s+o.total,0);
+  const pcs=os.reduce((s,o)=>s+o.items.reduce((a,i)=>a+i.qty,0),0);
+  const ship=goods>=FREE_SHIP||goods===0?0:SHIP;const people=new Set(os.map(o=>o.staffName)).size;
+  return {os,goods,pcs,ship,people,shipShare:people?Math.ceil(ship/people):0};
+}
+function daysLeft(dateStr){return Math.ceil((new Date(dateStr+'T23:59:59+09:00')-TODAY)/86400000)}
+function ask(msg,onYes){
+  const w=document.createElement('div');w.className='overlay';w.style.zIndex=80;
+  w.innerHTML=`<div class="modal" style="max-width:440px"><p style="font-weight:700">${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="btn ghost" data-no>キャンセル</button><button class="btn red" data-yes>はい</button></div></div>`;
+  document.body.appendChild(w);
+  w.querySelector('[data-no]').onclick=()=>w.remove();
+  w.querySelector('[data-yes]').onclick=()=>{w.remove();onYes()};
+}
+function doPrint(){
+  if(window.self!==window.top)return toast('この表示では印刷できません。ファイル版（index.html）から印刷してください');
+  window.print();
+}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
+const STATUS={open:['受付中','ok'],ordered:['発注確定','warn'],production:['製造中','warn'],shipped:['発送済','gray']};
+
+/* ================= ウェアのイラスト（写真の代わり） ================= */
+function lum(hex){const n=parseInt(hex.slice(1),16);return ((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255}
+function garment(p,color,design){
+  const c=COLORS[color]||'#ccc', dark=lum(c)<.5, ink=dark?'#f3ead8':'#4a3a2c', st='rgba(0,0,0,.18)';
+  const longBody='M70 30 Q100 46 130 30 L166 44 L192 152 L171 158 L150 84 L150 184 L50 184 L50 84 L29 158 L8 152 L34 44 Z';
+  const shortBody='M72 30 Q100 46 128 30 L164 44 L186 88 L160 98 L150 82 L150 184 L50 184 L50 82 L40 98 L14 88 L36 44 Z';
+  let shape=p.shape, d=(shape==='polo'||shape==='tee')?shortBody:longBody;
+  if(p.id==='p8'&&design==='ポロシャツ')shape='polo';
+  let extra='';
+  if(shape==='jacket') extra=`<path d="M70 30 L70 18 L130 18 L130 30" fill="${c}" stroke="${st}" stroke-width="2"/><line x1="100" y1="18" x2="100" y2="184" stroke="${dark?'#000':'#555'}" stroke-width="2.5"/><path d="M58 140 l10 20" stroke="${st}" stroke-width="3"/><path d="M142 140 l-10 20" stroke="${st}" stroke-width="3"/><path d="M50 182 L150 182" stroke="#222" stroke-width="3"/>`;
+  if(shape==='crew') extra=`<path d="M72 30 Q100 50 128 30" fill="none" stroke="${st}" stroke-width="5"/><rect x="50" y="172" width="100" height="12" fill="${st}"/>`;
+  if(shape==='long'||shape==='tee') extra=`<path d="M72 30 Q100 48 128 30" fill="none" stroke="${st}" stroke-width="4"/>`;
+  if(shape==='polo'||shape==='lpolo') extra=`<path d="M72 30 L100 54 L86 62 L66 34 Z M128 30 L100 54 L114 62 L134 34 Z" fill="${c}" stroke="${st}" stroke-width="2"/><line x1="100" y1="54" x2="100" y2="86" stroke="${st}" stroke-width="2"/><circle cx="100" cy="64" r="2" fill="${st}"/><circle cx="100" cy="76" r="2" fill="${st}"/><rect x="114" y="68" width="24" height="26" rx="3" fill="none" stroke="${st}" stroke-width="2"/>`;
+  if(shape==='cardigan') extra=`<path d="M70 30 L100 96 L130 30" fill="none" stroke="${st}" stroke-width="4"/><line x1="100" y1="96" x2="100" y2="184" stroke="${st}" stroke-width="2"/>${[112,130,148,166].map(y=>`<circle cx="104" cy="${y}" r="2.5" fill="${dark?'#999':'#777'}"/>`).join('')}`;
+  let mark='';
+  const chest=(shape==='polo'||shape==='lpolo')?[126,64]:[124,70];
+  if(design&&design.includes('刺繍')){
+    mark=`<g transform="translate(${chest[0]},${chest[1]})"><circle r="9" fill="#d8322f"/><circle cx="${design.includes('横向き')?5:0}" cy="-3" r="2.2" fill="#fff"/></g>`;
+  }else if(p.id==='p2'){
+    mark=`<text x="100" y="98" text-anchor="middle" font-size="22" font-weight="800" fill="${ink}" font-family="sans-serif">CHIBA</text><ellipse cx="100" cy="130" rx="11" ry="20" fill="none" stroke="${ink}" stroke-width="2"/>`;
+  }else if(p.id==='p7'){
+    mark=`<text x="172" y="118" font-size="8" font-weight="800" fill="${ink}" transform="rotate(75 172 118)" font-family="sans-serif">CHI-BA+KUN</text>`;
+  }else if(p.id==='p8'){
+    const big=design==='Tシャツ';
+    mark=big?`<text x="100" y="90" text-anchor="middle" font-size="16" font-weight="500" fill="${ink}" font-family="sans-serif">BY</text><text x="100" y="110" text-anchor="middle" font-size="16" fill="${ink}" font-family="sans-serif">YOUR</text><text x="100" y="130" text-anchor="middle" font-size="16" fill="${ink}" font-family="sans-serif">SIDE</text>`
+      :`<text x="${chest[0]}" y="${chest[1]+2}" text-anchor="middle" font-size="6" fill="${ink}" font-family="sans-serif">BY YOUR SIDE</text>`;
+  }else if(design){
+    const txt=p.id==='p4'?'Enjoy':'CHIBA';
+    mark=`<text x="${chest[0]}" y="${chest[1]+3}" text-anchor="middle" font-size="9" font-weight="800" fill="${ink}" font-family="sans-serif">${txt}</text>`;
+  }
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="${esc(p.name)} ${esc(color)}"><path d="${d}" fill="${c}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>${extra}${mark}</svg>`;
+}
+
+/* ================= 差し替え画像（無ければイラスト） ================= */
+function picOk(img){img.style.display='block';const s=img.nextElementSibling;if(s)s.style.display='none'}
+function picErr(img){const fb=img.dataset.fb;if(fb&&!img.src.endsWith(encodeURI(fb))){img.dataset.fb='';img.src=fb}else img.remove()}
+function pic(p,color,design){
+  const conf=CONFIG.products[p.id]||{};
+  const colorSrc=`images/${p.id}_${color}.${CONFIG.ext}`;
+  return `<span class="pic"><img alt="${esc(p.name)} ${esc(color)}" src="${esc(colorSrc)}" data-fb="${esc(conf.main||'')}" style="display:none" onload="picOk(this)" onerror="picErr(this)">${garment(p,color,design)}</span>`;
+}
+function photosHTML(p){
+  const ph=(CONFIG.products[p.id]||{}).photos||[];
+  return ph.length?`<div class="photos">${ph.map(src=>`<img src="${esc(src)}" alt="着用イメージ" onerror="this.remove()">`).join('')}</div>`:'';
+}
+
+/* ================= ヘッダー ================= */
+function renderHeader(){
+  document.querySelectorAll('.demo-bar [data-role]').forEach(b=>b.classList.toggle('on',b.dataset.role===S.role));
+  const h=$('#hdr');
+  let nav='';
+  if(S.role==='staff'&&S.staff){
+    const n=S.cart.reduce((s,i)=>s+i.qty,0);
+    nav=`<button class="navbtn ${view==='top'?'on':''}" data-go="top">トップ</button>
+      <button class="navbtn ${view==='catalog'?'on':''}" data-go="catalog">カタログ</button>
+      <button class="navbtn ${view==='cart'?'on':''}" data-go="cart">カート${n?`<span class="badge">${n}</span>`:''}</button>
+      <button class="navbtn ${view==='mine'?'on':''}" data-go="mine">注文履歴</button>`;
+  }
+  if(S.role==='lead') nav=`<span class="muted">幹事：${esc(dept(S.leadDept).lead)} さん</span>`;
+  if(S.role==='admin') nav=`<span class="muted">株式会社イシワタ 受注管理</span>`;
+  h.innerHTML=`<div class="logo"><span class="dot"></span>${esc(CONFIG.title)}<small>${S.role==='admin'?'受注管理画面':S.role==='lead'?'部署まとめ画面':'みんなで注文・支払いは一人ずつ'}</small></div><nav>${nav}</nav>`;
+  h.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+}
+let view='catalog', adminTab='depts', leadTab='summary';
+function go(v){view=v;render();scrollTo(0,0)}
+function render(){document.title=CONFIG.title+' 注文アプリ（デモ）';renderHeader();({staff:renderStaff,lead:renderLead,admin:renderAdmin})[S.role]();}
+
+/* ================= 職員（個人） ================= */
+function renderStaff(){
+  if(!S.staff||view==='top')return renderTop();
+  ({catalog:staffCatalog,cart:staffCart,mine:staffMine,done:staffDone}[view]||staffCatalog)();
+}
+
+/* ---------- 所属プルダウン（トップページ・幹事の新規登録で共用） ---------- */
+const OTHER='__other';
+function orgPickerHTML(id){
+  return `<div class="field"><label for="${id}T">① 所属の種類</label><select id="${id}T"><option value="">選んでください</option>${ORG_TYPES.map(t=>`<option value="${t.id}">${esc(t.label)}</option>`).join('')}</select></div>
+    <div class="field"><label for="${id}O">② 勤務先・学校・園・会社</label><select id="${id}O" disabled><option value="">先に①を選んでください</option></select>
+      <input id="${id}Of" placeholder="名称を入力（例：○○市立○○中学校）" style="display:none;margin-top:6px"></div>
+    <div class="field"><label for="${id}U">③ 部署・課</label><select id="${id}U" disabled><option value="">先に②を選んでください</option></select>
+      <input id="${id}Uf" placeholder="部署名を入力（例：総務課）" style="display:none;margin-top:6px"></div>`;
+}
+function bindOrgPicker(id,onChange){
+  const T=$('#'+id+'T'),O=$('#'+id+'O'),U=$('#'+id+'U'),Of=$('#'+id+'Of'),Uf=$('#'+id+'Uf');
+  const unitOpt=(org,u)=>{const d=S.depts.find(x=>x.org===org&&x.name===u);
+    const st=!d?'':d.status==='open'?`　● 受付中（${deptTotals(d.id).people}人参加）`:'　（受付終了）';return `<option value="${esc(u)}">${esc(u)}${st}</option>`};
+  const fillUnits=()=>{
+    const org=O.value===OTHER?Of.value.trim():O.value, def=ORGS.find(o=>o.org===O.value);
+    const whole=['related','school','company'].includes(T.value)?[WHOLE]:[];
+    const units=[...new Set([...whole,...(def?def.units:[]),...S.depts.filter(d=>d.org===org).map(d=>d.name)])];
+    U.disabled=!O.value;
+    U.innerHTML=!O.value?'<option value="">先に②を選んでください</option>':`<option value="">選んでください</option>${units.map(u=>unitOpt(org,u)).join('')}<option value="${OTHER}">一覧にない（入力する）</option>`;
+    Uf.style.display='none';
+  };
+  T.onchange=()=>{
+    const list=ORGS.filter(o=>o.type===T.value).map(o=>o.org);
+    S.depts.filter(d=>d.type===T.value&&!list.includes(d.org)).forEach(d=>list.push(d.org));
+    O.disabled=!T.value;
+    O.innerHTML=!T.value?'<option value="">先に①を選んでください</option>':`<option value="">選んでください</option>${[...new Set(list)].map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}<option value="${OTHER}">一覧にない（入力する）</option>`;
+    Of.style.display='none';fillUnits();onChange();
+  };
+  O.onchange=()=>{Of.style.display=O.value===OTHER?'':'none';fillUnits();onChange()};
+  Of.oninput=()=>{fillUnits();onChange()};
+  U.onchange=()=>{Uf.style.display=U.value===OTHER?'':'none';onChange()};
+  Uf.oninput=onChange;
+}
+function getPick(id){
+  const T=$('#'+id+'T').value,O=$('#'+id+'O').value,U=$('#'+id+'U').value;
+  const org=O===OTHER?$('#'+id+'Of').value.trim():O, unit=U===OTHER?$('#'+id+'Uf').value.trim():U;
+  return {type:T,org,unit,def:ORGS.find(o=>o.org===org),done:!!(T&&org&&unit)};
+}
+function setPick(id,type,org,unit){
+  const T=$('#'+id+'T');T.value=type;T.onchange();
+  const O=$('#'+id+'O');O.value=org;O.onchange();
+  const U=$('#'+id+'U');U.value=unit;U.onchange();
+}
+function newDept(p,lead,tel,zip,addr,deadline){
+  const id='d'+Date.now().toString(36);
+  const code=(p.type.slice(0,2)+Math.random().toString(36).slice(2,6)).toUpperCase();
+  const d={id,code,type:p.type,org:p.org,name:p.unit,lead,zip,addr,tel,fax:'',deadline,status:'open',orderNo:null};
+  S.depts.push(d);return d;
+}
+
+/* ---------- トップページ ---------- */
+function renderTop(){
+  const cp=currentPeriod();
+  const lineup=PRODUCTS.map(p=>{const ok=isAvailable(p);return `<button class="lu ${ok?'':'closed'}" data-lu="${p.id}">
+      <div class="lu-img">${pic(p,p.colors[p.id==='p1'?1:0],p.designs[0])}${ok?(p.newColor?'<span class="tag red">NEWカラー</span>':''):'<span class="tag gray">受付終了</span>'}</div>
+      <div class="lu-no">${p.no}</div><div class="lu-name">${p.name}</div>
+      <div class="lu-price">${yen(p.price)}<small>（税込）</small></div>
+      <div class="swatches">${p.colors.map(c=>`<span class="sw" style="background:${COLORS[c]}" title="${esc(c)}"></span>`).join('')}</div></button>`}).join('');
+  $('#app').innerHTML=`
+  <section class="top-hero">
+    <div class="top-in">
+      <div class="top-copy">
+        <span class="limited">期間限定・数量限定</span>
+        <h1 class="wb">WARM BIZ</h1>
+        <div class="wb2">${esc(CONFIG.title.replace(/WARM BIZ/,'').trim()||'2026 チーバくん')}</div>
+        <div class="aw">${esc(CONFIG.subtitle)}</div>
+        <p class="catch">${esc(CONFIG.catch)}</p>
+        <figure class="hero-photo">
+          <div class="hp-frame">
+            <img src="${esc(CONFIG.topImage)}" alt="フリースを着て職場で働くイメージ" onload="this.closest('.hero-photo').classList.add('ok')" onerror="this.remove()">
+            <div class="hp-fallback">${['オフホワイト','ネイビー','レッド'].map(c=>`<div>${pic(P('p1'),c,'おてふり刺繍')}</div>`).join('')}</div>
+            <span class="hp-tag">①フリース ${yen(P('p1').price)}<small>（税込）</small></span>
+          </div>
+          <i class="leaf a"></i><i class="leaf b"></i><i class="leaf c"></i>
+          <figcaption>${esc(CONFIG.topImageNote)}</figcaption>
+        </figure>
+        <div class="sched">
+          <div class="sched-h">お申込み受付期間 <b>${fmtD(PERIODS[2].to)}</b> まで</div>
+          ${PERIODS.map(p=>`<div class="sched-r ${p.id===cp.id?'now':TODAY>new Date(p.to+'T23:59:59')?'past':''}"><span>${p.name}</span>${fmtD(p.from)} 〜 ${fmtD(p.to)}<em>納品 ${fmtD(p.deliver)} まで</em>${p.id===cp.id?'<i>受付中</i>':''}</div>`).join('')}
+        </div>
+      </div>
+
+      <div class="start" id="start">
+        <h2>注文をはじめる</h2>
+        <p class="muted" style="margin-top:0">お支払いは一人ずつ、お届けは部署（会社・団体）にまとめて。<b>部署コードを入力した注文が正式注文</b>になります。</p>
+        ${S.staff?startStatusHTML():`
+        <div class="seg" role="tablist">${[['code','部署コードがある'],['nocode','コードはまだない'],['lead','幹事として始める']].map(([k,l])=>`<button role="tab" class="${startTab===k?'on':''}" data-st="${k}">${l}</button>`).join('')}</div>
+        <div id="startBody"></div>`}
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2 class="sec">新しい注文のしかた</h2>
+    <p class="lead">FAXの注文書と集金は、もういりません。幹事さんの手間をほとんどなくしました。</p>
+    <div class="howto">
+      ${[['選んで注文','デザイン・カラー・サイズをスマホで選択。部署コードがなくても先に注文できます（仮注文）'],['一人ずつカード決済','集金・振込用紙は不要。注文時はカードの仮押さえのみ'],['部署コードを入力','幹事さんからもらったコードを入れると正式注文に。後から入力してもOK'],['部署にまとめてお届け','締切日に幹事さんがボタンを押すだけ。部署がない会社・団体は全体でまとめて']].map(([h,t],i)=>`<div class="hw"><span class="num">${i+1}</span><b>${h}</b><p>${t}</p></div>`).join('')}
+    </div>
+    <div class="compare">
+      <div><h3>これまで</h3><ul><li>注文書を回覧して手書きで集計</li><li>FAXで送信、受付のREFAXを待つ</li><li>部署内で集金して振込用紙で支払い</li></ul></div>
+      <div class="new"><h3>このアプリ</h3><ul><li>各自がスマホ・PCで注文、自動で集計</li><li>締切日に幹事がワンタップで発注</li><li>各自がクレジットカードで支払い済み</li></ul></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2 class="sec">2026 ラインナップ</h2>
+    <p class="lead">職場で着られる、チーバくんのワンポイント。全${PRODUCTS.length}アイテム・男女兼用サイズ。</p>
+    <div class="lineup">${lineup}</div>
+  </section>
+
+  <section class="band">
+    <h2 class="sec">ご利用いただける方</h2>
+    <div class="who">
+      ${[['千葉県庁の職員の方','本庁・出先機関の部署ごとにまとめて注文できます。','※千葉県職員互助会の宿泊・入園等利用券はご利用いただけません。'],
+        ['県の関係団体（二次団体）の方','団体名と部署を選んで、同じように部署単位で注文できます。',''],
+        ['学校の教職員の方','県立・市町村立・私立を問わずご利用いただけます。職員室・事務室単位でまとめられます。',''],
+        ['保育園・幼稚園・こども園の方','園全体を一つのグループとして注文できます。保育中にも着やすいドライ素材もご用意しています。',''],
+        ['県内の企業・団体の方','部署ごと、または部署を分けずに会社・団体全体でまとめて注文できます。一覧にない場合は、幹事として新しく登録できます。','']].map(([h,t,n])=>`<div class="whoc"><b>${h}</b><p>${t}</p>${n?`<p class="muted">${n}</p>`:''}</div>`).join('')}
+    </div>
+  </section>
+
+  <section class="band">
+    <h2 class="sec">よくあるご質問</h2>
+    <div class="faq">
+      ${[['部署コードがまだありません','先に「コードはまだない」から注文できます（仮注文）。幹事さんからコードをもらったら、注文履歴の画面で入力してください。入力した時点で正式注文になり、部署の集計に入ります。受付期間の締切までにコードが入力されない仮注文は、請求されずに自動で取り消されます。'],
+        ['部署がない会社・団体です','「幹事として始める」で、③部署・課に「部署なし（全体でまとめる）」を選んでください。会社・団体全体で一つの部署コードになり、まとめてお届けします。'],
+        ['一人だけでも注文できますか？','できます。ご自身が幹事としてグループを作り、発行された部署コードで注文してください。合計が28,000円未満の場合は送料700円がかかります。'],
+        ['送料はどうなりますか？','部署ごとの合計が28,000円（税込）以上で送料無料です。未満の場合の送料700円は、締切時に参加者で均等に割って各自のカードに請求します。'],
+        ['注文の変更・取り消しはできますか？','部署の締切日までは、アプリの注文履歴から取り消して注文し直せます。受注生産のため、締切後の変更・返品・交換はできません。'],
+        ['学校や会社でまとめて買い、団体で支払いたい','制服・ユニフォームとしての一括購入や請求書でのお支払いは、別途ご相談ください。'],
+        ['サイズが心配です','各商品にサイズ表があります。お手持ちの服を平置きで測って比べてください（誤差は2cm程度）。サンプルの貸し出しは行っていません。']].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}
+    </div>
+  </section>
+
+  <footer class="top-foot">
+    <div><b>株式会社イシワタ</b>　〒293-0021 千葉県富津市富津2355-3　TEL 0120-15-2801</div>
+    <div class="muted">千葉県マスコットキャラクター チーバくん　千葉県許諾 第B2-556〜567号</div>
+    <div class="muted">この商品は県の許諾を受けて販売する一般販売であり、県の委託販売ではございません。お問い合わせは当社までお願いいたします。</div>
+    <div class="muted">※県庁以外の団体名・部署名は、デモ用の架空のサンプルです。</div>
+  </footer>`;
+
+  document.querySelectorAll('[data-lu]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.lu);if(!isAvailable(p))return toast('チャリティー商品は第1回受付期間のみの販売でした');openProduct(p)});
+  document.querySelectorAll('[data-go2]').forEach(b=>b.onclick=()=>go(b.dataset.go2));
+  const sw=$('#switchMe');if(sw)sw.onclick=()=>{S.staff=null;S.cart=[];save();renderTop();$('#start').scrollIntoView({behavior:'smooth'})};
+  bindCodeBox();
+  if(!S.staff){
+    document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{startTab=b.dataset.st;document.querySelectorAll('[data-st]').forEach(x=>x.classList.toggle('on',x===b));drawStartBody()});
+    drawStartBody();
+  }
+}
+let startTab='code';
+const nameFields=()=>`<div class="field"><label for="jName">お名前（フルネーム）</label><input id="jName" placeholder="例：千葉 花子" autocomplete="name"></div>
+  <div class="field"><label for="jMail">メールアドレス（受付・領収書の送付先）</label><input id="jMail" type="email" placeholder="例：hanako@example.jp" autocomplete="email"></div>`;
+function startStatusHTML(){
+  const d=myDept();
+  if(d)return `<div class="note green"><span class="tag ok">正式注文</span> <b>${esc(deptLabel(d))}</b> に ${esc(S.staff.name)} さんとして参加中です。<div class="row" style="margin-top:8px"><button class="btn sm" data-go2="catalog">カタログへ進む</button><button class="btn ghost sm" id="switchMe">別の人・所属で始める</button></div></div>`;
+  return `<div class="note"><span class="tag red">仮注文</span> ${esc(S.staff.name)} さん（${esc(S.staff.org||'所属未選択')} ${esc(S.staff.unit||'')}）として注文中です。部署コードを入力すると正式注文になります。</div>
+    ${codeBoxHTML()}
+    <div class="row" style="margin-top:8px"><button class="btn sm" data-go2="catalog">カタログへ進む</button><button class="btn ghost sm" id="switchMe">別の人・所属で始める</button></div>`;
+}
+function drawStartBody(){
+  const box=$('#startBody');
+  if(startTab==='code'){
+    box.innerHTML=`<div class="field"><label for="sCode">部署コード（幹事さんから届いたもの）</label><input id="sCode" placeholder="例：SOMU26" autocomplete="off" style="text-transform:uppercase;letter-spacing:.08em;font-weight:700"></div>
+      <div id="sCodeInfo"></div>${nameFields()}
+      <button class="btn red block" id="sJoin">参加して注文する（正式注文）</button>
+      <p class="muted demo-hint">デモ用のコード：SOMU26（県庁 総務課）／SUKU26（保育園）／BOSO26（会社全体でまとめる例）</p>`;
+    const info=()=>{const d=byCode($('#sCode').value);$('#sCodeInfo').innerHTML=d?groupCard(d):($('#sCode').value.trim().length>=4?'<div class="note">このコードは見つかりません。幹事さんにご確認ください。</div>':'')};
+    $('#sCode').oninput=info;
+    $('#sJoin').onclick=()=>{const d=byCode($('#sCode').value),name=$('#jName').value.trim();
+      if(!d)return toast('部署コードが見つかりません');if(d.status!=='open')return toast('このグループは受付を締め切りました');if(!name)return toast('お名前を入力してください');
+      S.staff={uid:newUid(),name,email:$('#jMail').value.trim(),deptId:d.id,type:d.type,org:d.org,unit:d.name};save();go('catalog')};
+  }
+  if(startTab==='nocode'){
+    box.innerHTML=`<div class="note blue">コードがなくても、先に商品を選んで注文できます。<b>ただし部署コードを入力するまでは「仮注文」で、正式な注文にはなりません。</b>コードは後から幹事さんにもらって、注文履歴から入力できます。</div>
+      ${orgPickerHTML('pk')}<div id="pkInfo"></div>${nameFields()}
+      <button class="btn block" id="sPend">先に注文する（仮注文）</button>`;
+    bindOrgPicker('pk',()=>{const p=getPick('pk'),d=p.done&&S.depts.find(x=>x.org===p.org&&x.name===p.unit);
+      $('#pkInfo').innerHTML=d?`<div class="note green">この部署は <b>${esc(d.lead)}</b> さんが幹事です。部署コードをもらって入力すると正式注文になります。</div>`
+        :p.done?`<div class="note">この部署の幹事はまだいません。同僚の誰かが「幹事として始める」と、部署コードが発行されます。</div>`:''});
+    $('#sPend').onclick=()=>{const p=getPick('pk'),name=$('#jName').value.trim();
+      if(!p.type||!p.org)return toast('所属の種類と勤務先を選んでください');if(!name)return toast('お名前を入力してください');
+      S.staff={uid:newUid(),name,email:$('#jMail').value.trim(),deptId:null,type:p.type,org:p.org,unit:p.unit};save();go('catalog')};
+  }
+  if(startTab==='lead'){
+    box.innerHTML=`<p class="muted" style="margin-top:0">部署（または会社・団体全体）の注文グループを作り、部署コードを発行します。部署がない会社・団体は、③で「部署なし（全体でまとめる）」を選んでください。</p>
+      ${orgPickerHTML('lk')}<div id="lkInfo"></div>
+      <div class="field"><label for="nLead">お名前（幹事）</label><input id="nLead" placeholder="例：千葉 太郎" autocomplete="name"></div>
+      <div class="row"><div class="field" style="flex:1"><label for="nZip">郵便番号</label><input id="nZip" placeholder="260-8667"></div><div class="field" style="flex:1.4"><label for="nTel">電話番号</label><input id="nTel" placeholder="043-000-0000"></div></div>
+      <div class="field"><label for="nAddr">お届け先住所</label><input id="nAddr" placeholder="千葉市中央区市場町1-1"></div>
+      <div class="field"><label for="nDl">締切日（${currentPeriod().name}は ${fmtD(currentPeriod().to)} まで）</label><input type="date" id="nDl" value="${currentPeriod().to}" min="2026-12-20" max="${currentPeriod().to}"></div>
+      <button class="btn red block" id="nBtn">グループを作って部署コードを発行する</button>`;
+    bindOrgPicker('lk',()=>{const p=getPick('lk'),d=p.done&&S.depts.find(x=>x.org===p.org&&x.name===p.unit);
+      $('#lkInfo').innerHTML=d?`<div class="note">このグループはすでに ${esc(d.lead)} さんが幹事として作成済みです。部署コードを ${esc(d.lead)} さんにお尋ねください。</div>`:'';
+      if(p.def&&!$('#nAddr').value){$('#nZip').value=p.def.zip;$('#nAddr').value=p.def.addr}});
+    $('#nBtn').onclick=()=>{const v=k=>$('#'+k).value.trim(),p=getPick('lk');
+      if(!p.done)return toast('所属を①〜③まで選んでください');
+      if(S.depts.find(x=>x.org===p.org&&x.name===p.unit))return toast('このグループはすでに作成されています');
+      if(!v('nLead')||!v('nAddr')||!v('nTel'))return toast('お名前・電話番号・お届け先住所を入力してください');
+      const d=newDept(p,v('nLead'),v('nTel'),v('nZip'),v('nAddr'),v('nDl'));
+      S.staff={uid:newUid(),name:v('nLead'),email:'',deptId:d.id,type:d.type,org:d.org,unit:d.name};S.leadDept=d.id;save();
+      showCodeIssued(d);};
+  }
+}
+function showCodeIssued(d){
+  const root=$('#modalRoot');
+  root.innerHTML=`<div class="overlay"><div class="modal" style="max-width:480px;text-align:center">
+    <h2 style="margin-top:0">部署コードを発行しました</h2>
+    <p>${esc(deptLabel(d))}</p>
+    <div class="bigcode">${esc(d.code)}</div>
+    <p class="muted">このコードを部署（会社・団体）の皆さんに伝えてください。<br>すでに仮注文している人も、このコードを入力すると集計に入ります。</p>
+    <div class="row" style="justify-content:center"><button class="btn ghost" id="cpCode">コードをコピー</button><button class="btn red" id="goCat">注文をはじめる</button></div></div></div>`;
+  $('#cpCode').onclick=()=>navigator.clipboard?.writeText(d.code).then(()=>toast('コピーしました'),()=>toast('コピーできませんでした'));
+  $('#goCat').onclick=()=>{root.innerHTML='';go('catalog')};
+}
+function groupCard(d){
+  if(d.status!=='open')return `<div class="note"><b>${esc(deptLabel(d))}</b> は受付を締め切りました（${STATUS[d.status][0]}）。</div>`;
+  const t=deptTotals(d.id),pct=Math.min(100,Math.round(t.goods/FREE_SHIP*100));
+  return `<div class="grp"><div class="row"><span class="tag ok">受付中</span><b>${esc(deptLabel(d))}</b><div class="spacer"></div><span class="tag ${daysLeft(d.deadline)<=3?'red':'warn'}">締切 ${fmtD(d.deadline)}</span></div>
+    <div class="muted">幹事：${esc(d.lead)} さん ／ ${t.people}人が参加・${t.pcs}点</div>
+    <div class="bar"><i style="width:${pct}%"></i></div><div class="muted">${t.goods>=FREE_SHIP?'送料無料を達成しています':`あと ${yen(FREE_SHIP-t.goods)} で送料無料`}</div></div>`;
+}
+
+/* ---------- 部署コードを後から入力 ---------- */
+function codeBoxHTML(){
+  return `<div class="codebox"><label for="codeIn">部署コードを入力して正式注文にする</label>
+    <div class="row"><input id="codeIn" placeholder="例：SOMU26" autocomplete="off"><button class="btn red" id="codeBtn">反映する</button></div></div>`;
+}
+function bindCodeBox(){
+  const b=$('#codeBtn');if(!b)return;
+  b.onclick=()=>{const d=byCode($('#codeIn').value);
+    if(!d)return toast('部署コードが見つかりません。幹事さんにご確認ください');
+    if(d.status!=='open')return toast('このグループは受付を締め切りました');
+    linkToDept(d);};
+}
+function linkToDept(d){
+  S.staff.deptId=d.id;S.staff.type=d.type;S.staff.org=d.org;S.staff.unit=d.name;
+  let n=0;S.orders.forEach(o=>{if(o.uid===S.staff.uid&&o.status==='pending'){o.deptId=d.id;o.status='paid';o.linkedAt=TODAY.toISOString();n++}});
+  save();toast(n?`${n}件の仮注文が正式注文になり、${deptLabel(d)} の集計に入りました`:`${deptLabel(d)} に参加しました`);render();
+}
+
+function deptBanner(){
+  const d=myDept(),cp=currentPeriod();
+  if(!d){
+    const pend=S.orders.filter(o=>o.uid===S.staff.uid&&o.status==='pending');
+    return `<div class="card pendbar" style="margin-bottom:14px">
+      <div class="row"><span class="tag red">仮注文</span><b>部署コードが未入力です</b><div class="spacer"></div><span class="muted">${esc(S.staff.name)} さん（${esc(S.staff.org||'')} ${esc(S.staff.unit||'')}）　<a href="#" id="leave" style="color:var(--sub)">切り替え</a></span></div>
+      <p style="margin:6px 0 8px;font-size:14px">部署コードを入力するまで、注文は<b>正式注文になりません</b>（部署の集計にも入りません）。${pend.length?`いま仮注文が <b>${pend.length}件</b> あります。`:''}
+      ${cp.name}の締切 ${fmtD(cp.to)} までにコードが入力されない仮注文は、自動で取り消し（カードの仮押さえも解除）になります。</p>
+      ${codeBoxHTML()}
+    </div>`;
+  }
+  const t=deptTotals(d.id),left=daysLeft(d.deadline);
+  const pct=Math.min(100,Math.round(t.goods/FREE_SHIP*100));
+  return `<div class="card" style="margin-bottom:14px">
+    <div class="row"><div><span class="tag ok">正式注文</span> <b>${esc(deptLabel(d))}</b> にまとめて発送されます<div class="muted">${esc(S.staff.name)} さんとして注文中　<a href="#" id="leave" style="color:var(--sub)">切り替え</a></div></div>
+    <div class="spacer"></div>
+    <div style="text-align:right"><span class="tag ${left<=3?'red':'warn'}">部署の締切 ${fmtD(d.deadline)}（あと${left}日）</span><div class="muted">${cp.name}：〜${fmtD(cp.to)} ／ 納品目安 ${fmtD(cp.deliver)}</div></div></div>
+    <div style="margin-top:10px;font-size:13px">部署の合計 <b>${yen(t.goods)}</b>（${t.people}人・${t.pcs}点）${t.goods>=FREE_SHIP?'<span class="tag ok">送料無料を達成</span>':`… あと <b>${yen(FREE_SHIP-t.goods)}</b> で送料無料`}</div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+  </div>`;
+}
+function bindLeave(){bindCodeBox();const l=$('#leave');if(l)l.onclick=e=>{e.preventDefault();S.staff=null;S.cart=[];save();view='top';render()}}
+function staffCatalog(){
+  const cp=currentPeriod();
+  $('#app').innerHTML=`<div class="hero"><img src="${esc(CONFIG.heroImage)}" alt="" onerror="this.remove()"><div class="hero-text"><div class="hero-title">${esc(CONFIG.title)}</div><div class="hero-sub">${esc(CONFIG.subtitle)}</div><div class="hero-catch">${esc(CONFIG.catch)}</div></div></div>`+deptBanner()+`
+    <div class="period">${PERIODS.map(p=>`<div class="p ${p.id===cp.id?'now':TODAY>new Date(p.to)?'done':''}"><b>${p.name}${p.id===cp.id?' <span class="tag red">受付中</span>':''}</b>${fmtD(p.from)}〜${fmtD(p.to)}　納品 ${fmtD(p.deliver)} まで</div>`).join('')}</div>
+    <h2>アイテムを選ぶ</h2>
+    <div class="grid products">${PRODUCTS.map(p=>{const ok=isAvailable(p);return `
+      <button class="pcard ${ok?'':'closed'}" data-p="${p.id}">
+        <div class="img">${ok?(p.newColor?'<span class="tag red">NEWカラー</span>':''):'<span class="tag gray">受付終了</span>'}${pic(p,p.colors[0],p.designs[0])}</div>
+        <div class="body"><div class="muted">${p.no}</div><div class="name">${p.name}</div>
+        <div class="price">${yen(p.price)}<small> 税込${p.price3L?`（3L ${yen(p.price3L)}）`:''}</small></div>
+        <div class="swatches">${p.colors.map(c=>`<span class="sw" style="background:${COLORS[c]}" title="${c}"></span>`).join('')}</div>
+        <div class="muted" style="margin-top:4px">${p.designs.length>1?`デザイン${p.designs.length}種`:esc(p.designs[0])}${p.onlyPeriod?'・第1回受付のみ':''}</div></div>
+      </button>`}).join('')}</div>
+    <p class="muted" style="margin-top:16px">※イラストはイメージです（本番ではカタログ写真を掲載します）。受注生産のため、注文確定後のキャンセル・交換・サイズ変更はできません。部署の締切前であれば、アプリから取り消しできます。</p>`;
+  bindLeave();
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.p);if(!isAvailable(p))return toast('チャリティー商品は第1回受付期間のみの販売でした');openProduct(p)});
+}
+function openProduct(p){
+  const st={design:p.designs[0],color:null,size:null,qty:1};
+  const colorsFor=()=>p.colorByDesign?p.colorByDesign[st.design]:p.colors;
+  st.color=colorsFor()[0];
+  const root=$('#modalRoot');
+  const draw=()=>{
+    const unit=st.size?unitPrice(p.id,st.size):p.price;
+    root.innerHTML=`<div class="overlay"><div class="modal">
+      <button class="close" id="mClose">×</button>
+      <div class="muted">${p.no}</div><h1 style="margin-top:0">${p.name}</h1>
+      <div class="detail">
+        <div><div class="img">${pic(p,st.color,st.design)}</div>${photosHTML(p)}<p class="muted">${esc(p.spec)}</p></div>
+        <div>
+          <div class="opt"><label class="t">デザイン（左胸）</label><div class="chips">${p.designs.map(x=>`<button class="chip ${x===st.design?'on':''}" data-d="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
+          <div class="opt"><label class="t">カラー：${esc(st.color)}</label><div class="chips">${colorsFor().map(c=>`<button class="chip ${c===st.color?'on':''}" data-c="${esc(c)}"><span class="sw" style="background:${COLORS[c]}"></span>${esc(c)}${p.newColor===c?' <span class="tag red">NEW</span>':''}</button>`).join('')}</div></div>
+          <div class="opt"><label class="t">サイズ（男女兼用）</label><div class="chips">${p.sizes.map(s=>`<button class="chip ${s===st.size?'on':''}" data-s="${s}">${s}</button>`).join('')}</div></div>
+          <table class="size-table"><tr><th>cm</th>${p.sizes.map(s=>`<th>${s}</th>`).join('')}</tr>${Object.entries(p.chart).map(([k,v])=>`<tr><td>${k}</td>${v.map((x,i)=>`<td style="${p.sizes[i]===st.size?'background:#fff1d9;font-weight:700':''}">${x}</td>`).join('')}</tr>`).join('')}</table>
+          <p class="muted" style="margin:4px 0 0">手持ちの服を平置きで測り比べてください（誤差±2cm程度）。</p>
+          <div class="opt row"><label class="t" style="margin:0">数量</label><div class="qty"><button id="qm">−</button><span>${st.qty}</span><button id="qp">＋</button></div>
+            <div class="spacer"></div><div style="font-size:22px;font-weight:800;color:var(--accent)">${yen(unit*st.qty)}</div></div>
+          <div class="note" style="margin:10px 0">受注生産のため、部署の締切後はキャンセル・交換・サイズ変更ができません。</div>
+          ${S.staff?`<button class="btn red block" id="addCart" ${st.size?'':'disabled'}>${st.size?'カートに入れる':'サイズを選んでください'}</button>`
+            :`<button class="btn red block" id="toStart">所属を選んで注文をはじめる</button>`}
+        </div>
+      </div></div></div>`;
+    $('#mClose').onclick=()=>root.innerHTML='';
+    root.querySelector('.overlay').onclick=e=>{if(e.target.classList.contains('overlay'))root.innerHTML=''};
+    root.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{st.design=b.dataset.d;if(!colorsFor().includes(st.color))st.color=colorsFor()[0];draw()});
+    root.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{st.color=b.dataset.c;draw()});
+    root.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{st.size=b.dataset.s;draw()});
+    $('#qm').onclick=()=>{st.qty=Math.max(1,st.qty-1);draw()};
+    $('#qp').onclick=()=>{st.qty=Math.min(20,st.qty+1);draw()};
+    if(!S.staff){$('#toStart').onclick=()=>{root.innerHTML='';$('#start').scrollIntoView({behavior:'smooth'});$('#pkT')?.focus()};return}
+    $('#addCart').onclick=()=>{
+      const ex=S.cart.find(i=>i.pid===p.id&&i.design===st.design&&i.color===st.color&&i.size===st.size);
+      if(ex)ex.qty+=st.qty;else S.cart.push({pid:p.id,design:st.design,color:st.color,size:st.size,qty:st.qty,unit:unitPrice(p.id,st.size)});
+      save();root.innerHTML='';renderHeader();toast(`${p.name}（${st.color}・${st.size}）をカートに入れました`);
+    };
+  };
+  draw();
+}
+function staffCart(){
+  const d=myDept(),t=d?deptTotals(d.id):{goods:0,people:0};
+  const sub=S.cart.reduce((s,i)=>s+i.unit*i.qty,0);
+  const after=t.goods+sub;
+  if(!S.cart.length){$('#app').innerHTML=deptBanner()+`<div class="card empty">カートは空です<br><br><button class="btn" data-go2="catalog">カタログを見る</button></div>`;bindLeave();$('[data-go2]').onclick=()=>go('catalog');return}
+  $('#app').innerHTML=deptBanner()+`
+    <div class="steps"><span class="done">1 商品を選ぶ</span><span class="on">2 確認・お支払い</span><span>3 完了</span></div>
+    <div class="grid cols2">
+      <div class="card"><h3>ご注文内容</h3>
+        ${S.cart.map((i,k)=>{const p=P(i.pid);return `<div class="line-item">${garment(p,i.color,i.design)}<div class="meta"><b>${p.name}</b><br>${esc(i.design)}／${esc(i.color)}／${i.size}<br>${yen(i.unit)} × ${i.qty}</div><div style="text-align:right"><b>${yen(i.unit*i.qty)}</b><br><button class="btn ghost sm" data-del="${k}">削除</button></div></div>`}).join('')}
+        <div class="row" style="margin-top:10px"><span>商品合計（税込）</span><div class="spacer"></div><b style="font-size:20px">${yen(sub)}</b></div>
+        <div class="note blue" style="margin-top:10px">
+          <b>送料について</b><br>送料は部署（会社・団体）ごとにかかります。合計が ${yen(FREE_SHIP)} 以上で<b>無料</b>。<br>
+          ${d?`あなたの注文を含めた部署合計：<b>${yen(after)}</b> → ${after>=FREE_SHIP?'<span class="tag ok">送料無料</span>':`未達の場合は締切時に送料 ${yen(SHIP)} を参加者で均等割り（1人あたり約${yen(Math.ceil(SHIP/(t.people+1)))}）`}`
+            :'部署コードを入力すると、部署の合計で送料が決まります。'}
+        </div>
+        <div class="field"><label>お届け先</label><div class="muted" style="font-size:14px;color:var(--ink)">${d?`〒${esc(d.zip)} ${esc(d.addr)}<br>${esc(deptLabel(d))}（一括納品）`:'部署コードの入力後、その部署（会社・団体）にまとめてお届けします。'}</div></div>
+        ${d?'':'<div class="note"><span class="tag red">仮注文</span> 部署コードが未入力のため、この注文は<b>仮注文</b>として受け付けます。コードを入力するまで正式注文になりません。</div>'}
+      </div>
+      <div class="card"><h3>クレジットカードでお支払い</h3>
+        <div class="cardform">
+          <div class="field"><label>カード番号</label><input id="cNo" inputmode="numeric" placeholder="4242 4242 4242 4242"></div>
+          <div class="row"><div class="field" style="flex:1"><label>有効期限</label><input id="cExp" placeholder="MM/YY"></div><div class="field" style="flex:1"><label>セキュリティコード</label><input id="cCvc" placeholder="123"></div></div>
+          <div class="field"><label>カード名義</label><input id="cName" placeholder="HANAKO CHIBA"></div>
+          <button class="btn ghost sm" id="testCard" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)">デモ用テストカードを入力</button>
+        </div>
+        <p class="muted">本番では決済代行（Stripe・PAY.JP 等）の画面で入力し、カード情報はこのアプリに保存しません。注文時はカードの「仮押さえ（与信）」のみで、部署の発注確定時に請求が確定します。${d?'':'仮注文のままコードが入力されなかった場合は、請求されずに仮押さえが解除されます。'}</p>
+        <label class="row" style="font-size:13px;gap:6px"><input type="checkbox" id="agree"> 受注生産のため、部署の締切後は返品・交換・サイズ変更ができないことを確認しました</label>
+        <button class="btn red block" id="payBtn" style="margin-top:12px">${d?`${yen(sub)} を支払って注文する`:`${yen(sub)} をカードで仮押さえして仮注文する`}</button>
+      </div>
+    </div>`;
+  bindLeave();
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.cart.splice(+b.dataset.del,1);save();render()});
+  $('#testCard').onclick=()=>{$('#cNo').value='4242 4242 4242 4242';$('#cExp').value='12/29';$('#cCvc').value='123';$('#cName').value='DEMO USER'};
+  $('#payBtn').onclick=()=>{
+    const no=$('#cNo').value.replace(/\s/g,'');
+    if(!$('#agree').checked)return toast('確認事項にチェックしてください');
+    if(!/^\d{14,16}$/.test(no)||!$('#cExp').value||!$('#cCvc').value)return toast('カード情報を入力してください（デモ用テストカードを使えます）');
+    const btn=$('#payBtn');btn.disabled=true;btn.textContent='決済処理中…';
+    setTimeout(()=>{
+      const order={id:'o'+Date.now(),no:'A'+(++S.seq),uid:S.staff.uid,deptId:d?d.id:null,staffName:S.staff.name,email:S.staff.email,pickType:S.staff.type,pickOrg:S.staff.org,pickUnit:S.staff.unit,items:S.cart.map(i=>({...i})),total:sub,paidAt:TODAY.toISOString(),last4:no.slice(-4),status:d?'paid':'pending'};
+      S.orders.push(order);S.cart=[];S.lastOrder=order.id;save();go('done');
+    },900);
+  };
+}
+function staffDone(){
+  const o=S.orders.find(x=>x.id===S.lastOrder),d=o.deptId?dept(o.deptId):null;
+  if(!d){
+    $('#app').innerHTML=`<div class="steps"><span class="done">1 商品を選ぶ</span><span class="done">2 確認・お支払い</span><span class="on">3 仮注文の受付</span></div>
+      <div class="card" style="text-align:center;padding:26px">
+        <h1>仮注文を受け付けました</h1>
+        <p>受付番号 <b style="font-size:20px">${o.no}</b>　<span class="tag red">仮注文</span></p>
+        <p class="muted">カード（末尾 ${o.last4}）で ${yen(o.total)} を仮押さえしました（まだ請求されません）。</p>
+        <div class="note" style="text-align:left;max-width:520px;margin:0 auto 12px"><b>まだ正式注文ではありません。</b><br>幹事さんから部署コードをもらって入力すると、正式注文になって部署の集計に入ります。コードは後からでも、注文履歴の画面から入力できます。</div>
+        <div style="max-width:520px;margin:0 auto;text-align:left">${codeBoxHTML()}</div>
+        <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="toMine">注文履歴</button><button class="btn ghost" id="toCat">買い物を続ける</button></div>
+      </div>`;
+    bindCodeBox();$('#toMine').onclick=()=>go('mine');$('#toCat').onclick=()=>go('catalog');return;
+  }
+  $('#app').innerHTML=`<div class="steps"><span class="done">1 商品を選ぶ</span><span class="done">2 確認・お支払い</span><span class="on">3 完了</span></div>
+    <div class="card" style="text-align:center;padding:30px">
+      <div style="font-size:44px">✓</div><h1>ご注文ありがとうございました</h1>
+      <p>受付番号 <b style="font-size:20px">${o.no}</b></p>
+      <p class="muted">カード（末尾 ${o.last4}）で ${yen(o.total)} のお支払いを受け付けました。<br>締切（${fmtD(d.deadline)}）後、幹事さんがまとめて発注します。<br>商品は ${esc(deptLabel(d))} に一括でお届けします。</p>
+      <div class="row" style="justify-content:center"><button class="btn" id="toMine">注文履歴・領収書</button><button class="btn ghost" id="toCat">買い物を続ける</button></div>
+    </div>`;
+  $('#toMine').onclick=()=>go('mine');$('#toCat').onclick=()=>go('catalog');
+}
+function staffMine(){
+  const mine=S.orders.filter(o=>o.uid===S.staff.uid);
+  $('#app').innerHTML=deptBanner()+`<h2>注文履歴</h2>`+(mine.length?mine.map(o=>{
+    const od=o.deptId?dept(o.deptId):null;
+    const [st,cls]=o.status==='cancelled'?['取り消し済','gray']:o.status==='pending'?['仮注文（部署コード未入力）','red']:STATUS[od.status];
+    const canCancel=o.status==='pending'||(o.status==='paid'&&od.status==='open');
+    return `<div class="card" style="margin-bottom:10px"><div class="row"><b>受付番号 ${o.no}</b><span class="tag ${cls}">${st}</span><span class="muted">${fmtDT(o.paidAt)}・カード末尾 ${o.last4}</span><div class="spacer"></div><b>${yen(o.total)}</b></div>
+      ${od?`<div class="muted">お届け：${esc(deptLabel(od))}${o.linkedAt?`（${fmtD(o.linkedAt)} に部署コードで正式注文）`:''}</div>`:''}
+      ${o.items.map(i=>`<div class="muted" style="color:var(--ink)">・${P(i.pid).name}／${esc(i.design)}／${esc(i.color)}／${i.size} × ${i.qty}</div>`).join('')}
+      <div class="row" style="margin-top:8px">${o.status==='paid'?`<button class="btn ghost sm" data-rc="${o.id}">領収書を表示</button>`:''}
+      ${canCancel?`<button class="btn ghost sm" data-cx="${o.id}">注文を取り消す</button>`:''}</div></div>`}).join(''):`<div class="card empty">まだ注文はありません</div>`);
+  bindLeave();
+  document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>ask('この注文を取り消し、カードの与信を解除します。よろしいですか？',()=>{S.orders.find(o=>o.id===b.dataset.cx).status='cancelled';save();toast('注文を取り消しました（与信解除）');render()}));
+  document.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>showReceipt(S.orders.find(o=>o.id===b.dataset.rc)));
+}
+function showReceipt(o){
+  const root=$('#modalRoot');
+  root.innerHTML=`<div class="overlay"><div class="modal printable" style="max-width:560px">
+    <button class="close noprint" id="mClose">×</button>
+    <h1 style="text-align:center;letter-spacing:.4em">領収書</h1>
+    <p style="font-size:18px;border-bottom:1px solid #333;padding-bottom:4px">${esc(o.staffName)} 様</p>
+    <p style="font-size:26px;font-weight:800;text-align:center;background:#faf3e8;padding:8px">${yen(o.total)}（税込）</p>
+    <p>但し 2026 チーバくん WARM BIZ 商品代として<br>受付番号 ${o.no}／${fmtDT(o.paidAt)} クレジットカード決済（末尾 ${o.last4}）</p>
+    <table>${o.items.map(i=>`<tr><td>${P(i.pid).name}（${esc(i.design)}・${esc(i.color)}・${i.size}）</td><td class="num">${i.qty}点</td><td class="num">${yen(i.unit*i.qty)}</td></tr>`).join('')}</table>
+    <p class="muted">うち消費税（10%）${yen(Math.floor(o.total/11))}</p>
+    <p style="text-align:right">株式会社イシワタ<br><span class="muted">（デモ表示：本番では登録番号等を記載）</span></p>
+    <div class="row noprint"><button class="btn" onclick="doPrint()">印刷・PDF保存</button></div>
+  </div></div>`;
+  $('#mClose').onclick=()=>root.innerHTML='';
+}
+
+/* ================= 幹事 ================= */
+function aggregate(orders){
+  // pid -> design -> color -> size -> qty
+  const m={};
+  orders.forEach(o=>o.items.forEach(i=>{((m[i.pid]??={})[i.design]??={});const c=(m[i.pid][i.design][i.color]??={});c[i.size]=(c[i.size]||0)+i.qty}));
+  return m;
+}
+function matrixHTML(orders,{compact=false}={}){
+  const m=aggregate(orders);
+  const ps=PRODUCTS.filter(p=>m[p.id]);
+  if(!ps.length)return `<div class="empty">まだ注文はありません</div>`;
+  return ps.map(p=>{
+    let sub=0,pcs=0;
+    const rows=[];
+    p.designs.forEach(dz=>(p.colorByDesign?p.colorByDesign[dz]:p.colors).forEach(c=>{
+      const r=m[p.id]?.[dz]?.[c];if(!r&&compact)return;if(!r)return;
+      const n=p.sizes.reduce((s,z)=>s+(r[z]||0),0);const amt=p.sizes.reduce((s,z)=>s+(r[z]||0)*unitPrice(p.id,z),0);sub+=amt;pcs+=n;
+      rows.push(`<tr><td class="l">${esc(dz)}</td><td class="l"><span class="sw" style="display:inline-block;vertical-align:-3px;background:${COLORS[c]}"></span> ${esc(c)}</td>${p.sizes.map(z=>r[z]?`<td class="n">${r[z]}</td>`:`<td class="z">−</td>`).join('')}<td><b>${n}</b></td><td class="num">${yen(amt)}</td></tr>`);
+    }));
+    return `<div style="margin-bottom:14px;overflow:auto"><div class="row"><b>${p.no} ${p.name}</b><span class="muted">${yen(p.price)}${p.price3L?`（3L ${yen(p.price3L)}）`:''}</span><div class="spacer"></div><span class="muted">小計</span><b>${pcs}点 ${yen(sub)}</b></div>
+      <table class="matrix" style="margin-top:4px"><tr><th>デザイン</th><th>カラー</th>${p.sizes.map(z=>`<th>${z}</th>`).join('')}<th>数</th><th>金額</th></tr>${rows.join('')}</table></div>`;
+  }).join('');
+}
+function renderLead(){
+  const d=dept(S.leadDept),t=deptTotals(d.id),left=daysLeft(d.deadline);
+  const [st,cls]=STATUS[d.status];
+  const link=`https://order.example.jp/join/${d.code}`;
+  const pct=Math.min(100,Math.round(t.goods/FREE_SHIP*100));
+  const pend=S.orders.filter(o=>o.status==='pending'&&o.pickOrg===d.org&&(d.name===WHOLE||!o.pickUnit||o.pickUnit===d.name));
+  const remind=`【チーバくん WARM BIZ】部署コードのお知らせ\n${deptLabel(d)} の部署コードは「${d.code}」です。\n仮注文の方は、アプリの注文履歴からこのコードを入力してください。入力するまで正式注文になりません。\n締切：${fmtD(d.deadline)}　幹事：${d.lead}`;
+  $('#app').innerHTML=`
+    <div class="row"><h1 style="margin:0">${esc(deptLabel(d))}</h1><span class="tag ${cls}">${st}</span><div class="spacer"></div>
+      <select id="leadSel" class="btn ghost sm">${S.depts.map(x=>`<option value="${x.id}" ${x.id===d.id?'selected':''}>幹事を切り替え：${esc(deptLabel(x))}</option>`).join('')}</select></div>
+    <p class="muted">幹事のお仕事は「部署コードを伝える」「締切日に確定ボタンを押す」「届いた商品を配る」の3つだけです。集金・集計・FAX記入は不要です。部署コード：<b style="font-size:16px;letter-spacing:.08em;color:var(--ink)">${esc(d.code)}</b></p>
+    ${pend.length&&d.status==='open'?`<div class="note" style="margin-bottom:12px"><span class="tag red">仮注文 ${pend.length}件</span> 同じ所属を選んで、部署コードをまだ入力していない方がいます：<b>${pend.map(o=>esc(o.staffName)).join('、')}</b>（${yen(pend.reduce((s,o)=>s+o.total,0))}）<br>コードが入力されるまで、この集計には入りません。部署コード <b>${esc(d.code)}</b> を伝えてください。
+      <div class="row" style="margin-top:8px"><button class="btn sm" id="cpRemind">お知らせ文をコピー</button></div></div>`:''}
+    <div class="kpis">
+      <div class="kpi"><div class="l">参加人数</div><div class="v">${t.people}<small> 人</small></div></div>
+      <div class="kpi"><div class="l">注文点数</div><div class="v">${t.pcs}<small> 点</small></div></div>
+      <div class="kpi"><div class="l">商品合計（全員カード決済済）</div><div class="v">${yen(t.goods)}</div></div>
+      <div class="kpi"><div class="l">送料</div><div class="v">${t.ship?yen(t.ship):'無料'}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="muted">${t.goods>=FREE_SHIP?'28,000円以上で無料達成':`あと ${yen(FREE_SHIP-t.goods)} で無料`}</div></div>
+      <div class="kpi"><div class="l">部署の締切</div><div class="v" style="font-size:18px">${fmtD(d.deadline)} <small>${d.status==='open'?`あと${left}日`:''}</small></div><div class="muted">イシワタ受付：〜${fmtD(currentPeriod().to)}</div></div>
+    </div>
+    <div class="tabs" style="margin-top:16px">${[['summary','集計（発注書イメージ）'],['members','参加者と支払い'],['share','共有・設定'],['new','部署を新規登録']].map(([k,l])=>`<button class="${leadTab===k?'on':''}" data-lt="${k}">${l}</button>`).join('')}</div>
+    <div id="leadBody"></div>`;
+  $('#leadSel').onchange=e=>{S.leadDept=e.target.value;save();render()};
+  const cr=$('#cpRemind');if(cr)cr.onclick=()=>navigator.clipboard?.writeText(remind).then(()=>toast('お知らせ文をコピーしました'),()=>toast('コピーできませんでした'));
+  document.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{leadTab=b.dataset.lt;render()});
+  const body=$('#leadBody');
+  if(leadTab==='summary'){
+    body.innerHTML=`<div class="card">${matrixHTML(t.os)}
+      <div class="row" style="border-top:2px solid var(--ink);padding-top:10px"><b>合計 ${t.pcs}点</b><div class="spacer"></div>商品 ${yen(t.goods)} ＋ 送料 ${yen(t.ship)}　<b style="font-size:20px">${yen(t.goods+t.ship)}</b></div>
+      ${t.ship?`<p class="muted">送料 ${yen(SHIP)} は確定時に参加者 ${t.people} 人で均等割り（1人 ${yen(t.shipShare)}）し、各自のカードに追加請求する設定です。</p>`:''}
+    </div>
+    <div class="row" style="margin-top:14px">
+      ${d.status==='open'?`<button class="btn red" id="confirmBtn" ${t.pcs?'':'disabled'}>受付を締め切って、イシワタへ発注を確定する</button>`:`<span class="tag ${cls}">発注番号 ${d.orderNo} で確定済み</span>`}
+      <button class="btn ghost" id="sheetBtn">発注書を表示（FAX用紙と同じ形式）</button></div>
+    <p class="muted">確定すると、全員のカード与信が売上確定され、イシワタに部署単位の発注データが送られます（FAX送信は不要）。</p>`;
+    const cb=$('#confirmBtn');if(cb)cb.onclick=()=>ask(`${t.people}人・${t.pcs}点・${yen(t.goods+t.ship)} で発注を確定します。${pend.length?`部署コード未入力の仮注文 ${pend.length}件 は含まれません。`:''}確定後は変更できません。よろしいですか？`,()=>{d.status='ordered';d.orderNo='W26-'+d.id.toUpperCase();save();toast('発注を確定しました。参加者に確定メールを送信しました（デモ）');render()});
+    $('#sheetBtn').onclick=()=>showSheet(d);
+  }
+  if(leadTab==='members'){
+    const all=[...S.orders.filter(o=>o.deptId===d.id),...pend];
+    body.innerHTML=`<div class="card" style="overflow:auto"><table><tr><th>受付番号</th><th>お名前</th><th>内容</th><th class="num">金額</th><th>状態</th><th>注文日時</th></tr>
+      ${all.map(o=>`<tr style="${o.status==='cancelled'?'opacity:.45':''}"><td>${o.no}</td><td><b>${esc(o.staffName)}</b></td><td>${o.items.map(i=>`${P(i.pid).name}（${esc(i.color)}・${i.size}）×${i.qty}`).join('<br>')}</td><td class="num">${yen(o.total)}</td><td>${o.status==='cancelled'?'<span class="tag gray">取消</span>':o.status==='pending'?'<span class="tag red">仮注文</span><div class="muted">コード未入力・集計外</div>':`<span class="tag ok">正式・カード決済済</span><div class="muted">末尾${o.last4}${o.linkedAt?'・後からコード入力':''}</div>`}</td><td class="muted">${fmtDT(o.paidAt)}</td></tr>`).join('')}
+      </table></div>
+      <div class="note green" style="margin-top:10px">全員がカードで支払い済みのため、<b>部署内での集金・振込は不要</b>です。届いた商品は個人ごとに袋分け・名前ラベル付きで届く想定です（配布リストは印刷できます）。</div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" onclick="doPrint()">配布リストを印刷</button></div>`;
+  }
+  if(leadTab==='share'){
+    body.innerHTML=`<div class="grid cols2"><div class="card"><h3>職員への案内</h3>
+      <div class="field"><label>参加リンク</label><div class="row"><input value="${link}" readonly style="flex:1;padding:10px;border:1.5px solid var(--line);border-radius:10px"><button class="btn sm" id="copyLink">コピー</button></div></div>
+      <div class="field"><label>部署コード</label><div style="font-size:28px;font-weight:800;letter-spacing:.1em">${esc(d.code)}</div></div>
+      <div class="field"><label>庁内メール・掲示用の文面</label><textarea id="msg" style="width:100%;height:150px;padding:10px;border:1.5px solid var(--line);border-radius:10px;font-size:13px">【チーバくん WARM BIZ 注文のご案内】
+フリース・ポロシャツ等のチーバくんウェアを課でまとめて注文します。
+希望者は下記リンクから各自で注文・カード決済してください（集金はありません）。
+${link}
+部署コード：${d.code}
+締切：${fmtD(d.deadline)}　納品目安：${fmtD(currentPeriod().deliver)}頃
+商品は課にまとめて届きます。　幹事：${d.lead}</textarea></div>
+      <button class="btn ghost sm" id="copyMsg">文面をコピー</button></div>
+      <div class="card"><h3>締切日の設定</h3>
+      <div class="field"><label>部署の締切日（イシワタ受付 ${fmtD(currentPeriod().to)} まで）</label><input type="date" id="dl" value="${d.deadline}" min="2026-12-20" max="${currentPeriod().to}" ${d.status!=='open'?'disabled':''}></div>
+      <button class="btn sm" id="saveDl" ${d.status!=='open'?'disabled':''}>保存</button>
+      <p class="muted">締切の前日に、未注文の方へのリマインドと幹事さんへの確定依頼を自動でお送りします（本番想定）。</p>
+      <h3 style="margin-top:16px">お届け先</h3><p style="font-size:14px">〒${esc(d.zip)} ${esc(d.addr)}<br>${esc(d.org)} ${esc(d.name)}　${esc(d.lead)} 様<br>TEL ${esc(d.tel)}</p></div></div>`;
+    const cp=t=>{navigator.clipboard?.writeText(t).then(()=>toast('コピーしました'),()=>toast('コピーできませんでした'))};
+    $('#copyLink').onclick=()=>cp(link);$('#copyMsg').onclick=()=>cp($('#msg').value);
+    $('#saveDl').onclick=()=>{d.deadline=$('#dl').value;save();toast('締切日を保存しました');render()};
+  }
+  if(leadTab==='new'){
+    body.innerHTML=`<div class="card" style="max-width:560px"><h3>新しい部署を登録（幹事になる）</h3>
+      ${orgPickerHTML('ln')}
+      <div id="lnMsg"></div>
+      <div class="field"><label for="nLead">幹事のお名前</label><input id="nLead" placeholder="例：千葉 太郎"></div>
+      <div class="row"><div class="field" style="flex:1"><label for="nZip">郵便番号</label><input id="nZip" placeholder="260-8667"></div><div class="field" style="flex:2"><label for="nTel">TEL</label><input id="nTel" placeholder="043-000-0000"></div></div>
+      <div class="field"><label for="nAddr">お届け先住所</label><input id="nAddr" placeholder="千葉市中央区市場町1-1"></div>
+      <div class="field"><label for="nDl">部署の締切日</label><input type="date" id="nDl" value="${currentPeriod().to}" max="${currentPeriod().to}"></div>
+      <button class="btn red block" id="nBtn">登録して参加リンクを発行</button></div>`;
+    bindOrgPicker('ln',()=>{const p=getPick('ln'),ex=p.done&&S.depts.find(x=>x.org===p.org&&x.name===p.unit);
+      $('#lnMsg').innerHTML=ex?`<div class="note">この部署はすでに ${esc(ex.lead)} さんが幹事として登録済みです。</div>`:'';
+      if(p.def&&!$('#nAddr').value){$('#nZip').value=p.def.zip;$('#nAddr').value=p.def.addr}});
+    $('#nBtn').onclick=()=>{
+      const v=k=>$('#'+k).value.trim(),p=getPick('ln');
+      if(!p.done)return toast('所属を①〜③まで選んでください');
+      if(S.depts.find(x=>x.org===p.org&&x.name===p.unit))return toast('この部署はすでに登録されています');
+      if(!v('nLead')||!v('nAddr'))return toast('必須項目を入力してください');
+      const d=newDept(p,v('nLead'),v('nTel'),v('nZip'),v('nAddr'),v('nDl'));
+      S.leadDept=d.id;leadTab='share';save();toast('部署を登録しました。参加リンクを共有してください');render();
+    };
+  }
+}
+function showSheet(d){
+  const t=deptTotals(d.id);
+  const root=$('#modalRoot');
+  root.innerHTML=`<div class="overlay"><div class="modal printable sheet" style="max-width:900px">
+    <button class="close noprint" id="mClose">×</button>
+    <div class="hd"><div><b style="font-size:18px">2026 チーバくん WARMBIZ ご発注書</b><div class="muted">アプリ自動作成 ${d.orderNo?`／発注番号 ${d.orderNo}`:'（未確定・プレビュー）'}</div></div><div style="text-align:right"><b>株式会社イシワタ 御中</b><div class="muted">FAX送信不要（アプリから送信）</div></div></div>
+    <table style="margin-bottom:10px"><tr><th>勤務先・所属部署</th><td>${esc(d.org)} ${esc(d.name)}</td><th>お名前</th><td>${esc(d.lead)} 様（幹事）</td></tr>
+      <tr><th>ご住所</th><td>〒${esc(d.zip)} ${esc(d.addr)}</td><th>TEL</th><td>${esc(d.tel)}</td></tr></table>
+    ${matrixHTML(t.os)}
+    <table style="margin-top:8px"><tr><th>ご発注書合計（税込）</th><td><b>${t.pcs}点　${yen(t.goods)}</b></td><th>送料</th><td>${t.ship?yen(t.ship):'無料（28,000円以上）'}</td><th>お支払い</th><td>個人別クレジット決済済（${t.people}名）</td></tr></table>
+    <div class="row noprint" style="margin-top:12px"><button class="btn" onclick="doPrint()">印刷・PDF保存</button></div>
+  </div></div>`;
+  $('#mClose').onclick=()=>root.innerHTML='';
+}
+
+/* ================= イシワタ（受注側） ================= */
+function renderAdmin(){
+  const all=S.depts.map(d=>({d,...deptTotals(d.id)}));
+  const paidOrders=S.orders.filter(o=>o.status==='paid');
+  const sum=all.reduce((a,x)=>({goods:a.goods+x.goods,pcs:a.pcs+x.pcs,people:a.people+x.people}),{goods:0,pcs:0,people:0});
+  const pendAll=S.orders.filter(o=>o.status==='pending');
+  $('#app').innerHTML=`<h1>受注管理（${currentPeriod().name}）</h1>
+    <div class="kpis">
+      <div class="kpi"><div class="l">参加部署</div><div class="v">${all.length}<small> 部署</small></div></div>
+      <div class="kpi"><div class="l">注文者</div><div class="v">${sum.people}<small> 人</small></div></div>
+      <div class="kpi"><div class="l">注文点数</div><div class="v">${sum.pcs}<small> 点</small></div></div>
+      <div class="kpi"><div class="l">売上（カード決済済）</div><div class="v">${yen(sum.goods)}</div></div>
+      <div class="kpi"><div class="l">未入金</div><div class="v" style="color:var(--ok)">¥0</div><div class="muted">振込用紙の発行・入金消込が不要</div></div>
+      <div class="kpi"><div class="l">仮注文（部署コード未入力）</div><div class="v" style="color:var(--accent)">${pendAll.length}<small> 件</small></div><div class="muted">${yen(pendAll.reduce((s,o)=>s+o.total,0))}・製造数には含めない</div></div>
+    </div>
+    <div class="tabs" style="margin-top:16px">${[['depts','部署別の受注'],['prod','製造数の集計（全部署）'],['orders','個人注文一覧']].map(([k,l])=>`<button class="${adminTab===k?'on':''}" data-at="${k}">${l}</button>`).join('')}</div>
+    <div id="adBody"></div>`;
+  document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.at;render()});
+  const body=$('#adBody');
+  if(adminTab==='depts'){
+    body.innerHTML=`<div class="card" style="overflow:auto"><table><tr><th>部署</th><th>幹事</th><th>締切</th><th class="num">人数</th><th class="num">点数</th><th class="num">商品合計</th><th class="num">送料</th><th>状態</th><th></th></tr>
+      ${all.map(({d,goods,pcs,people,ship})=>{const [st,cls]=STATUS[d.status];const next={ordered:['production','製造開始'],production:['shipped','発送済にする']}[d.status];
+        return `<tr><td><b>${esc(d.org)}</b><br>${esc(d.name===WHOLE?'（会社・団体全体）':d.name)}<div class="muted">${d.orderNo||'コード '+esc(d.code)}</div></td><td>${esc(d.lead)}</td><td>${fmtD(d.deadline)}</td><td class="num">${people}</td><td class="num">${pcs}</td><td class="num">${yen(goods)}</td><td class="num">${ship?yen(ship):'無料'}</td><td><span class="tag ${cls}">${st}</span></td>
+        <td class="row" style="gap:4px;border:none"><button class="btn ghost sm" data-sheet="${d.id}">発注書</button>${next?`<button class="btn sm" data-next="${d.id}" data-to="${next[0]}">${next[1]}</button>`:''}</td></tr>`}).join('')}
+      </table></div>
+      <div class="note blue" style="margin-top:10px">発送は従来どおり<b>部署単位の1梱包</b>。中身は個人別に袋分け（受付番号・氏名ラベル）して同梱します。</div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" id="csv">発送・注文データをCSVで出力</button></div>`;
+    document.querySelectorAll('[data-sheet]').forEach(b=>b.onclick=()=>showSheet(dept(b.dataset.sheet)));
+    document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>{dept(b.dataset.next).status=b.dataset.to;save();toast('ステータスを更新し、部署の参加者へ通知しました（デモ）');render()});
+    $('#csv').onclick=()=>{
+      const rows=[['発注番号','勤務先','部署','受付番号','氏名','商品','デザイン','カラー','サイズ','数量','単価','金額','決済']];
+      paidOrders.forEach(o=>{const d=dept(o.deptId);o.items.forEach(i=>rows.push([d.orderNo||'未確定',d.org,d.name,o.no,o.staffName,P(i.pid).name,i.design,i.color,i.size,i.qty,i.unit,i.unit*i.qty,'カード末尾'+o.last4]))});
+      const csv='\ufeff'+rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='chiba_warmbiz_orders.csv';
+      if(window.self!==window.top){navigator.clipboard?.writeText(csv.slice(1)).then(()=>toast('この表示ではダウンロードできないため、CSVをコピーしました'),()=>toast('CSVを出力できませんでした'))}else a.click();
+    };
+  }
+  if(adminTab==='prod'){
+    body.innerHTML=`<p class="muted">確定済み・受付中を含む全部署の合計です。そのまま仕入・刺繍・プリントの手配数量になります。</p><div class="card">${matrixHTML(paidOrders)}</div>`;
+  }
+  if(adminTab==='orders'){
+    body.innerHTML=`<div class="card" style="overflow:auto"><table><tr><th>受付番号</th><th>部署</th><th>氏名</th><th>内容</th><th class="num">金額</th><th>決済</th></tr>
+      ${S.orders.map(o=>{const d=o.deptId?dept(o.deptId):null;return `<tr style="${o.status==='cancelled'?'opacity:.45':''}"><td>${o.no}</td><td>${d?esc(deptLabel(d)):`<span class="tag red">コード未入力</span><div class="muted">自己申告：${esc(o.pickOrg||'')} ${esc(o.pickUnit||'')}</div>`}</td><td>${esc(o.staffName)}</td><td>${o.items.map(i=>`${P(i.pid).name}／${esc(i.design)}／${esc(i.color)}／${i.size}×${i.qty}`).join('<br>')}</td><td class="num">${yen(o.total)}</td><td>${o.status==='paid'?`<span class="tag ok">正式・カード</span> ${o.last4}`:o.status==='pending'?'<span class="tag red">仮注文・仮押さえ</span>':'<span class="tag gray">取消</span>'}</td></tr>`}).join('')}</table></div>`;
+  }
+}
+
+/* ================= 起動 ================= */
+document.querySelectorAll('.demo-bar [data-role]').forEach(b=>b.onclick=()=>{S.role=b.dataset.role;save();$('#modalRoot').innerHTML='';view='catalog';render();scrollTo(0,0)});
+$('#resetBtn').onclick=()=>ask('デモデータを初期状態に戻しますか？',()=>{S=seed();save();view='catalog';render()});
+render();
+</script>
+</body>
+</html>
