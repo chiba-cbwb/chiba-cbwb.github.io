@@ -130,7 +130,7 @@ main:has(.top-hero){max-width:none;padding:0}
 .wh.ok .wh-fallback{display:none}
 .wh-copy{grid-area:copy;padding:34px 30px 30px 38px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 .wh-copy .wb{font-size:clamp(46px,5.2vw,72px);white-space:nowrap}
-.wh-copy .catch{margin:12px 0 18px}
+.wh-copy .catch{margin:12px 0 18px;font-size:clamp(18px,2vw,22px);line-height:1.5}
 .wh-copy .sched{margin-top:16px;width:100%;max-width:440px}
 .top-hero .top-in{grid-template-columns:minmax(0,1fr);max-width:760px}
 .wh-cta{display:inline-block;background:var(--accent);color:#fff;font-weight:800;font-size:16px;padding:13px 28px;border-radius:999px;text-decoration:none;box-shadow:0 6px 16px rgba(216,50,47,.3)}
@@ -850,8 +850,6 @@ function renderTop(){
       <div class="wh-fallback" aria-hidden="true">${['ネイビー','オフホワイト'].map(c=>`<div>${pic(wp,c,wp.designs[0])}</div>`).join('')}</div>
       <div class="wh-copy">
         <span class="limited">期間限定・数量限定</span>
-        <h1 class="wb">WARM BIZ</h1>
-        <div class="wb2">${esc(CONFIG.title.replace(/WARM BIZ/,'').trim()||'2026 チーバくん')}</div>
         <p class="catch">${esc(CONFIG.catch)}</p>
         <a class="wh-cta" href="#start" id="toStartTop">注文をはじめる</a>
         <div class="sched">
