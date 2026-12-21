@@ -42,8 +42,8 @@ window.SEASON = {
   // ---------- 写真 ----------
   imageDir: 'seasons/2027-coolbiz/images/',
   ext: 'jpg',
-  topImage: 'top-photo.jpg',             // まだ無いので商品イラストが表示されます
-  topImageNote: '※写真は準備中です（見本）',
+  topImage: 'top-photo.jpg',             // トップの着用イメージ写真（AI生成の仮写真）
+  topImageNote: '※イメージ（AI生成・仮）',
   topImageAlt: 'オフィスでポロシャツを着て仕事をする男女（着用イメージ）',
   topWearPid: 'c1',
   topWearLabel: '①ドライポロシャツ',
