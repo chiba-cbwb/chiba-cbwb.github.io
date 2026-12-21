@@ -30,6 +30,10 @@ header.app .in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;ali
 header.app nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
 .navbtn{background:none;border:none;padding:8px 10px;border-radius:10px;font-size:14px;color:var(--sub);position:relative}
 .navbtn.on{background:#f4ebdd;color:var(--ink);font-weight:700}
+.navbtn.ordered{display:inline-flex;align-items:center;gap:4px;background:var(--ok);color:#fff;font-weight:800;box-shadow:0 2px 6px rgba(47,138,87,.3)}
+.navbtn.ordered.on{background:#226a42;color:#fff}
+.navbtn.ordered svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.navbtn.ordered .cnt{background:#fff;color:var(--ok);border-radius:99px;padding:1px 7px;font-size:11px;margin-left:2px}
 .badge{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 5px;margin-left:4px;font-weight:700}
 main{max-width:1080px;margin:0 auto;padding:16px}
 h1{font-size:22px;margin:4px 0 12px}
@@ -295,7 +299,14 @@ td.c,th.c{text-align:center}
   /* ヘッダー：ロゴ1行、ナビは下のタブバーへ */
   header.app .in{padding:8px 14px}
   .logo{font-size:16px;white-space:nowrap}.logo small{font-size:10px}
-  body.has-tabbar header.app nav{display:none}
+  body.has-tabbar header.app nav>:not(.ordered){display:none}
+  header.app nav .navbtn.ordered{padding:7px 10px;font-size:13px;white-space:nowrap}
+  header.app nav .navbtn.ordered .cnt{display:none}
+  body.has-tabbar header.app .in{gap:8px}
+  body.has-tabbar header.app .logo{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+  body.has-tabbar header.app nav{flex:none}
+  .tabbar button.ordered:not(.on){color:var(--ok)}
+  .tabbar button.ordered svg{stroke:var(--ok)}
   header.app nav .muted{display:none}
   /* 画面下のタブバー */
   body.has-tabbar{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
@@ -634,6 +645,8 @@ function photosHTML(p){
 }
 
 /* ================= ヘッダー ================= */
+// 取り消し済みを除いた、自分の注文の件数（注文済みならヘッダーのボタン色が変わる）
+const myOrderCount=()=>S.staff?S.orders.filter(o=>o.uid===S.staff.uid&&o.status!=='cancelled').length:0;
 function renderHeader(){
   document.querySelectorAll('.demo-bar [data-role]').forEach(b=>b.classList.toggle('on',b.dataset.role===S.role));
   const h=$('#hdr');
@@ -643,7 +656,8 @@ function renderHeader(){
     nav=`<button class="navbtn ${view==='top'?'on':''}" data-go="top">トップ</button>
       <button class="navbtn ${view==='catalog'?'on':''}" data-go="catalog">カタログ</button>
       <button class="navbtn ${view==='cart'?'on':''}" data-go="cart">カート${n?`<span class="badge">${n}</span>`:''}</button>
-      <button class="navbtn ${view==='mine'?'on':''}" data-go="mine">注文履歴</button>`;
+      ${myOrderCount()?`<button class="navbtn ordered ${view==='mine'?'on':''}" data-go="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>注文済み履歴<span class="cnt">${myOrderCount()}件</span></button>`
+        :`<button class="navbtn ${view==='mine'?'on':''}" data-go="mine">注文履歴</button>`}`;
   }
   if(S.role==='lead') nav=`<span class="muted">幹事：${esc(dept(S.leadDept).lead)} さん</span>`;
   if(S.role==='admin') nav=`<span class="muted">株式会社イシワタ 受注管理</span>`;
@@ -654,7 +668,8 @@ function renderHeader(){
   tb.hidden=!on;document.body.classList.toggle('has-tabbar',on);
   if(on){const n=S.cart.reduce((s,i)=>s+i.qty,0);
     const ic={top:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',catalog:'<path d="M8 4l4 2 4-2 4 3-2 4-2-1v10H8V10l-2 1-2-4z"/>',cart:'<path d="M3 4h3l2 11h11l2-8H7"/><circle cx="10" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/>',mine:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/>'};
-    tb.innerHTML=[['top','トップ'],['catalog','カタログ'],['cart','カート'],['mine','注文履歴']].map(([k,l])=>`<button class="${view===k?'on':''}" data-go="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg>${l}${k==='cart'&&n?`<span class="badge">${n}</span>`:''}</button>`).join('');
+    const oc=myOrderCount();
+    tb.innerHTML=[['top','トップ'],['catalog','カタログ'],['cart','カート'],['mine',oc?'注文済み':'注文履歴']].map(([k,l])=>`<button class="${view===k?'on':''} ${k==='mine'&&oc?'ordered':''}" data-go="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg>${l}${k==='cart'&&n?`<span class="badge">${n}</span>`:''}</button>`).join('');
     tb.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));}
 }
 let view='catalog', adminTab='depts', leadTab='summary';
