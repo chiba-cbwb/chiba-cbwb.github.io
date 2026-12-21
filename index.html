@@ -164,13 +164,27 @@ select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visi
 .seg{display:flex;gap:4px;background:#f4ebdd;border-radius:12px;padding:4px;margin-bottom:12px}
 .seg button{flex:1;border:none;background:none;border-radius:9px;padding:10px 6px;font-weight:800;font-size:14px;color:var(--sub);min-height:44px}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.3}
+.seg .seg-l,.seg .seg-s{display:block}
+.seg .seg-l{font-size:15px}
+.seg .seg-s{font-size:11px;font-weight:600;color:var(--sub)}
+.seg button.on .seg-l{color:var(--accent)}
+.nocode-note ul{margin:8px 0 0;padding-left:1.2em}
+.nocode-note li{margin-top:6px}
 .codebox{background:#fff8ec;border:2px dashed var(--accent2);border-radius:12px;padding:10px 12px}
 .codebox label{display:block;font-weight:800;font-size:13px;margin-bottom:6px}
 .codebox input{flex:1;min-width:0;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
 .pendbar{border:2px solid var(--accent);background:#fff6f5}
 .bigcode{font-size:40px;font-weight:900;letter-spacing:.12em;background:#fff8ec;border:2px dashed var(--accent2);border-radius:14px;padding:10px;margin:10px 0}
 @media(max-width:600px){
-  .seg button{font-size:12px}
+  .seg{flex-direction:column;gap:8px;background:none;padding:0}
+  .seg button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;min-height:68px;padding:12px 16px;background:#fff;border:2px solid var(--line);border-radius:14px;text-align:left;color:var(--ink)}
+  .seg button::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:#fff;box-sizing:border-box}
+  .seg button span{display:block}
+  .seg .seg-l{font-size:18px}
+  .seg .seg-s{font-size:13px;margin-top:2px}
+  .seg button.on{border-color:var(--accent);background:#fff6f5;box-shadow:0 2px 8px rgba(216,50,47,.15)}
+  .seg button.on::before{border:7px solid var(--accent)}
   .hero-pics{display:none}
   .top-hero{padding-top:18px}
   .lineup{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -730,7 +744,7 @@ function renderTop(){
         <h2>注文をはじめる</h2>
         <p class="muted" style="margin-top:0">お支払いは一人ずつ、お届けは部署（会社・団体）にまとめて。<b>部署コードを入力した注文が正式注文</b>になります。</p>
         ${S.staff?startStatusHTML():`
-        <div class="seg" role="tablist">${[['code','部署コードがある'],['nocode','コードはまだない'],['lead','幹事として始める']].map(([k,l])=>`<button role="tab" class="${startTab===k?'on':''}" data-st="${k}">${l}</button>`).join('')}</div>
+        <div class="seg" role="tablist">${[['code','部署コードがある','幹事さんからコードを受け取った方'],['nocode','部署コードがない','先に注文して、コードは後から入力'],['lead','幹事として始める','部署・会社のグループを作る']].map(([k,l,s])=>`<button role="tab" class="${startTab===k?'on':''}" data-st="${k}"><span class="seg-t"><span class="seg-l">${l}</span><span class="seg-s">${s}</span></span></button>`).join('')}</div>
         <div id="startBody"></div>`}
       </div>
     </div>
@@ -768,7 +782,7 @@ function renderTop(){
   <section class="band">
     <h2 class="sec">よくあるご質問</h2>
     <div class="faq">
-      ${[['部署コードがまだありません','先に「コードはまだない」から注文できます（仮注文）。幹事さんからコードをもらったら、注文履歴の画面で入力してください。入力した時点で正式注文になり、部署の集計に入ります。受付期間の締切までにコードが入力されない仮注文は、請求されずに自動で取り消されます。'],
+      ${[['部署コードがまだありません','先に「部署コードがない」から注文できます（仮注文）。幹事さんからコードをもらったら、注文履歴の画面で入力してください。入力した時点で部署の注文になり、部署にまとめてお届けします。コードを入力しないまま締切日を迎えた場合は、個人でのご注文に切り替わり、注文時のカードで個人として決済し、ご注文時に入力したお届け先へ個別に発送します（個人宛ての送料 ¥700、¥28,000 以上は無料）。'],
         ['部署がない会社・団体です','「幹事として始める」で、③部署・課に「部署なし（全体でまとめる）」を選んでください。会社・団体全体で一つの部署コードになり、まとめてお届けします。'],
         ['一人だけでも注文できますか？','できます。ご自身が幹事としてグループを作り、発行された部署コードで注文してください。合計が28,000円未満の場合は送料700円がかかります。'],
         ['送料はどうなりますか？','部署ごとの合計が28,000円（税込）以上で送料無料です。未満の場合の送料700円は、締切時に参加者で均等に割って各自のカードに請求します。'],
@@ -818,7 +832,11 @@ function drawStartBody(){
       S.staff={uid:newUid(),name,email:$('#jMail').value.trim(),deptId:d.id,type:d.type,org:d.org,unit:d.name};save();go('catalog')};
   }
   if(startTab==='nocode'){
-    box.innerHTML=`<div class="note blue">コードがなくても、先に商品を選んで注文できます。<b>ただし部署コードを入力するまでは「仮注文」で、正式な注文にはなりません。</b>コードは後から幹事さんにもらって、注文履歴から入力できます。</div>
+    box.innerHTML=`<div class="note blue nocode-note">コードがなくても、先に商品を選んで注文できます。<b>ただし部署コードを入力するまでは「仮注文」で、部署の注文には入りません。</b>コードは後から幹事さんにもらって、注文履歴から入力できます。
+      <ul>
+        <li><b>締切までにコードを入力した場合</b><br>部署の注文に入り、お届けは部署（会社・団体）にまとめて。送料も部署でまとめて計算します。</li>
+        <li><b>コードを入力しないまま締切日を迎えた場合</b><br><b>個人でのご注文</b>に切り替わります。注文時のカードで<b>個人として決済</b>し、商品は<b>ご注文時に入力したご自身のお届け先へ個別に発送</b>します。個人宛ての送料 ${yen(SHIP)} がかかります（${yen(FREE_SHIP)} 以上は無料）。</li>
+      </ul></div>
       ${orgPickerHTML('pk')}<div id="pkInfo"></div>${nameFields()}
       <button class="btn block" id="sPend">先に注文する（仮注文）</button>`;
     bindOrgPicker('pk',()=>{const p=getPick('pk'),d=p.done&&S.depts.find(x=>x.org===p.org&&x.name===p.unit);
@@ -892,7 +910,7 @@ function deptBanner(){
     return `<div class="card pendbar" style="margin-bottom:14px">
       <div class="row"><span class="tag red">仮注文</span><b>部署コードが未入力です</b><div class="spacer"></div><span class="muted">${esc(S.staff.name)} さん（${esc(S.staff.org||'')} ${esc(S.staff.unit||'')}）　<a href="#" id="leave" style="color:var(--sub)">切り替え</a></span></div>
       <p style="margin:6px 0 8px;font-size:14px">部署コードを入力するまで、注文は<b>正式注文になりません</b>（部署の集計にも入りません）。${pend.length?`いま仮注文が <b>${pend.length}件</b> あります。`:''}
-      ${cp.name}の締切 ${fmtD(cp.to)} までにコードが入力されない仮注文は、自動で取り消し（カードの仮押さえも解除）になります。</p>
+      ${cp.name}の締切 ${fmtD(cp.to)} までにコードが入力されない場合は、<b>個人でのご注文</b>に切り替わり、注文時のカードで個人として決済、ご注文時のお届け先へ<b>個別に発送</b>します（個人宛ての送料 ${yen(SHIP)}）。</p>
       ${codeBoxHTML()}
     </div>`;
   }
@@ -981,8 +999,11 @@ function staffCart(){
           ${d?`あなたの注文を含めた部署合計：<b>${yen(after)}</b> → ${after>=FREE_SHIP?'<span class="tag ok">送料無料</span>':`未達の場合は締切時に送料 ${yen(SHIP)} を参加者で均等割り（1人あたり約${yen(Math.ceil(SHIP/(t.people+1)))}）`}`
             :'部署コードを入力すると、部署の合計で送料が決まります。'}
         </div>
-        <div class="field"><label>お届け先</label><div class="muted" style="font-size:14px;color:var(--ink)">${d?`〒${esc(d.zip)} ${esc(d.addr)}<br>${esc(deptLabel(d))}（一括納品）`:'部署コードの入力後、その部署（会社・団体）にまとめてお届けします。'}</div></div>
-        ${d?'':'<div class="note"><span class="tag red">仮注文</span> 部署コードが未入力のため、この注文は<b>仮注文</b>として受け付けます。コードを入力するまで正式注文になりません。</div>'}
+        <div class="field"><label>お届け先</label><div class="muted" style="font-size:14px;color:var(--ink)">${d?`〒${esc(d.zip)} ${esc(d.addr)}<br>${esc(deptLabel(d))}（一括納品）`:'締切までに部署コードを入力すれば、その部署（会社・団体）にまとめてお届けします。'}</div></div>
+        ${d?'':`<div class="field"><label for="pZip">締切までにコードがない場合の個人お届け先</label>
+          <input id="pZip" inputmode="numeric" placeholder="郵便番号（例：260-8667）" autocomplete="postal-code" style="margin-bottom:6px">
+          <input id="pAddr" placeholder="住所・建物名（例：千葉市中央区市場町1-1）" autocomplete="street-address"></div>
+        <div class="note"><span class="tag red">仮注文</span> 部署コードが未入力のため、この注文は<b>仮注文</b>として受け付けます。コードを入力しないまま締切日を迎えると、<b>個人でのご注文</b>として注文時のカードで決済し、上のお届け先へ<b>個別に発送</b>します（個人宛ての送料 ${yen(SHIP)}、${yen(FREE_SHIP)} 以上は無料）。</div>`}
       </div>
       <div class="card"><h3>クレジットカードでお支払い</h3>
         <div class="cardform">
@@ -991,7 +1012,7 @@ function staffCart(){
           <div class="field"><label>カード名義</label><input id="cName" placeholder="HANAKO CHIBA"></div>
           <button class="btn ghost sm" id="testCard" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)">デモ用テストカードを入力</button>
         </div>
-        <p class="muted">本番では決済代行（Stripe・PAY.JP 等）の画面で入力し、カード情報はこのアプリに保存しません。注文時はカードの「仮押さえ（与信）」のみで、部署の発注確定時に請求が確定します。${d?'':'仮注文のままコードが入力されなかった場合は、請求されずに仮押さえが解除されます。'}</p>
+        <p class="muted">本番では決済代行（Stripe・PAY.JP 等）の画面で入力し、カード情報はこのアプリに保存しません。注文時はカードの「仮押さえ（与信）」のみで、部署の発注確定時に請求が確定します。${d?'':'仮注文のままコードが入力されなかった場合は、締切日に個人のご注文として請求が確定します。'}</p>
         <label class="row" style="font-size:13px;gap:6px"><input type="checkbox" id="agree"> 受注生産のため、部署の締切後は返品・交換・サイズ変更ができないことを確認しました</label>
         <button class="btn red block" id="payBtn" style="margin-top:12px">${d?`${yen(sub)} を支払って注文する`:`${yen(sub)} をカードで仮押さえして仮注文する`}</button>
       </div>
@@ -1002,10 +1023,12 @@ function staffCart(){
   $('#payBtn').onclick=()=>{
     const no=$('#cNo').value.replace(/\s/g,'');
     if(!$('#agree').checked)return toast('確認事項にチェックしてください');
+    if(!d&&(!$('#pZip').value.trim()||!$('#pAddr').value.trim()))return toast('コードがない場合の個人お届け先を入力してください');
     if(!/^\d{14,16}$/.test(no)||!$('#cExp').value||!$('#cCvc').value)return toast('カード情報を入力してください（デモ用テストカードを使えます）');
+    const pzip=d?'':$('#pZip').value.trim(),paddr=d?'':$('#pAddr').value.trim();
     const btn=$('#payBtn');btn.disabled=true;btn.textContent='決済処理中…';
     setTimeout(()=>{
-      const order={id:'o'+Date.now(),no:'A'+(++S.seq),uid:S.staff.uid,deptId:d?d.id:null,staffName:S.staff.name,email:S.staff.email,pickType:S.staff.type,pickOrg:S.staff.org,pickUnit:S.staff.unit,items:S.cart.map(i=>({...i})),total:sub,paidAt:TODAY.toISOString(),last4:no.slice(-4),status:d?'paid':'pending'};
+      const order={id:'o'+Date.now(),no:'A'+(++S.seq),uid:S.staff.uid,deptId:d?d.id:null,staffName:S.staff.name,email:S.staff.email,pickType:S.staff.type,pickOrg:S.staff.org,pickUnit:S.staff.unit,items:S.cart.map(i=>({...i})),total:sub,paidAt:TODAY.toISOString(),last4:no.slice(-4),status:d?'paid':'pending',...(d?{}:{homeZip:pzip,homeAddr:paddr})};
       S.orders.push(order);S.cart=[];S.lastOrder=order.id;save();go('done');
     },900);
   };
@@ -1018,7 +1041,7 @@ function staffDone(){
         <h1>仮注文を受け付けました</h1>
         <p>受付番号 <b style="font-size:20px">${o.no}</b>　<span class="tag red">仮注文</span></p>
         <p class="muted">カード（末尾 ${o.last4}）で ${yen(o.total)} を仮押さえしました（まだ請求されません）。</p>
-        <div class="note" style="text-align:left;max-width:520px;margin:0 auto 12px"><b>まだ正式注文ではありません。</b><br>幹事さんから部署コードをもらって入力すると、正式注文になって部署の集計に入ります。コードは後からでも、注文履歴の画面から入力できます。</div>
+        <div class="note" style="text-align:left;max-width:520px;margin:0 auto 12px"><b>まだ部署の注文には入っていません。</b><br>幹事さんから部署コードをもらって入力すると、部署の集計に入り、部署にまとめてお届けします。コードは後からでも、注文履歴の画面から入力できます。<br>コードを入力しないまま締切日を迎えた場合は、<b>個人でのご注文</b>として決済し、${o.homeAddr?`〒${esc(o.homeZip)} ${esc(o.homeAddr)} へ`:'ご注文時のお届け先へ'}<b>個別に発送</b>します。</div>
         <div style="max-width:520px;margin:0 auto;text-align:left">${codeBoxHTML()}</div>
         <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="toMine">注文履歴</button><button class="btn ghost" id="toCat">買い物を続ける</button></div>
       </div>`;
