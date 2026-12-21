@@ -39,6 +39,12 @@ window.SEASON = {
     deco3:  '#9cc9e6',
   },
 
+  // ---------- 商品の表（スプレッドシート） ----------
+  // 商品・色はこの表から読み込みます（表が読めない時は下の products / colors を使います）。
+  // Googleスプレッドシートを使う時は「ウェブに公開」した CSV の URL に書き換えます。
+  productSheet: 'seasons/2027-coolbiz/products.csv',
+  colorSheet:   'seasons/2027-coolbiz/colors.csv',
+
   // ---------- 写真 ----------
   imageDir: 'seasons/2027-coolbiz/images/',
   ext: 'jpg',
