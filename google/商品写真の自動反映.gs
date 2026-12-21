@@ -91,8 +91,12 @@ function syncPhotos() {
           return s.url;
         });
         if (urls[0] && row[cMain] !== urls[0]) sh.getRange(r, cMain + 1).setValue(urls[0]);
-        const wear = urls.slice(1).filter(Boolean);
-        if (wear.length && cWear >= 0 && row[cWear] !== wear.join('、')) sh.getRange(r, cWear + 1).setValue(wear.join('、'));
+        // 着用写真：反映できた写真だけ入れ替え、反映できなかった枠は今の写真をそのまま残す
+        if (cWear >= 0 && urls.slice(1).some(Boolean)) {
+          const old = String(row[cWear] || '').split(/[、,，]/).map(s => s.trim());
+          const wear = urls.slice(1).map((u, k) => u || old[k] || '').filter(Boolean).join('、');
+          if (row[cWear] !== wear) sh.getRange(r, cWear + 1).setValue(wear);
+        }
       });
     });
     if (result.bad.length) ss.toast(result.bad.length + ' 枚の写真はサイズが合わないため反映していません（赤いセルのメモを見てください）', '⚠ 商品写真', 15);
