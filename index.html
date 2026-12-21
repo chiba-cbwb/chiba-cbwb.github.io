@@ -19,6 +19,7 @@
 <style>
 :root{
   --bg:#fbf6ee; --card:#fff; --ink:#3b2a1e; --sub:#7a6858; --line:#eadfce;
+  --soft:#f6ecdc; --tint:#fff7ea; --tint2:#f4ebdd; --dark:#3b2a1e; --sched:#a7744a; --deco1:#f6c9a0; --deco2:#f9dcb8; --deco3:#e8b98c;
   --brand:#7a4a26; --accent:#d8322f; --accent2:#e9a04a; --ok:#2f8a57; --warn:#c77700;
   --radius:14px;
 }
@@ -26,11 +27,13 @@
 body{margin:0;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-.demo-bar{background:#3b2a1e;color:#fff;font-size:12px;padding:6px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.demo-bar{background:var(--dark);color:#fff;font-size:12px;padding:6px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .demo-bar .roles{display:flex;gap:4px;margin-left:auto}
 .demo-bar button{background:transparent;border:1px solid #8a7766;color:#fff;border-radius:999px;padding:3px 12px;font-size:12px}
-.demo-bar button.on{background:#fff;color:#3b2a1e;border-color:#fff;font-weight:700}
+.demo-bar button.on{background:#fff;color:var(--dark);border-color:#fff;font-weight:700}
 .demo-bar .reset{border-style:dashed;opacity:.8}
+.season-sel{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:3px 8px;font-size:12px;max-width:220px}
+.season-sel option{color:#222}
 header.app{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 header.app .in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
 .logo{font-weight:800;font-size:18px;color:var(--brand);letter-spacing:.02em;line-height:1.2}
@@ -43,9 +46,9 @@ header.app .in{flex-wrap:wrap}
 .logo-t{min-width:0}
 .logo small{font-size:12px;margin-top:2px}
 .hdr-tag{flex-basis:100%;display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:6px 0 4px}
-.hdr-badge{display:inline-block;background:#d8322f;color:#fff;font-weight:900;font-size:17px;padding:6px 14px;border-radius:8px;letter-spacing:.04em;box-shadow:0 2px 0 #a8221f}
-.hdr-badge:nth-child(2){background:#6b4423;box-shadow:0 2px 0 #4a2e16}
-.hdr-catch{font-weight:900;font-size:27px;color:#4a3020;line-height:1.35}
+.hdr-badge{display:inline-block;background:var(--accent);color:#fff;font-weight:900;font-size:17px;padding:6px 14px;border-radius:8px;letter-spacing:.04em;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.hdr-badge:nth-child(2){background:var(--brand);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.hdr-catch{font-weight:900;font-size:27px;color:var(--ink);line-height:1.35}
 body.is-top header.app{position:relative}
 @media(max-width:600px){
   .logo{font-size:19px;gap:8px}
@@ -61,7 +64,7 @@ body.is-top header.app{position:relative}
 }
 header.app nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
 .navbtn{background:none;border:none;padding:8px 10px;border-radius:10px;font-size:14px;color:var(--sub);position:relative}
-.navbtn.on{background:#f4ebdd;color:var(--ink);font-weight:700}
+.navbtn.on{background:var(--tint2);color:var(--ink);font-weight:700}
 .navbtn.ordered{display:inline-flex;align-items:center;gap:4px;background:var(--ok);color:#fff;font-weight:800;box-shadow:0 2px 6px rgba(47,138,87,.3)}
 .navbtn.ordered.on{background:#226a42;color:#fff}
 .navbtn.ordered svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -85,16 +88,16 @@ h3{font-size:16px;margin:0 0 8px}
 .period{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
 .period .p{flex:1 1 180px;border-radius:12px;padding:10px 12px;background:#fff;border:1px solid var(--line);font-size:13px}
 .period .p b{display:block;font-size:14px}
-.period .p.now{border:2px solid var(--accent2);background:#fff8ec}
+.period .p.now{border:2px solid var(--accent2);background:var(--tint)}
 .period .p.done{opacity:.5}
-.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#f4ebdd;color:var(--brand)}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--tint2);color:var(--brand)}
 .tag.red{background:#fde4e3;color:var(--accent)}
 .tag.ok{background:#e1f3e8;color:var(--ok)}
 .tag.warn{background:#fff0d6;color:var(--warn)}
 .tag.gray{background:#eee;color:#777}
 .pcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;text-align:left;padding:0}
 .pcard:hover{box-shadow:0 6px 20px rgba(122,74,38,.12);transform:translateY(-1px)}
-.pcard .img{background:linear-gradient(160deg,#fff7ea,#f3e6d2);aspect-ratio:1/0.85;display:flex;align-items:center;justify-content:center;position:relative}
+.pcard .img{background:linear-gradient(160deg,var(--tint),var(--tint2));aspect-ratio:1/0.85;display:flex;align-items:center;justify-content:center;position:relative}
 .pcard .img svg{width:70%;height:auto}
 .pcard .img .tag{position:absolute;top:10px;left:10px}
 .pcard .body{padding:12px 14px 14px}
@@ -113,21 +116,21 @@ h3{font-size:16px;margin:0 0 8px}
 .photos{display:flex;gap:6px;margin-top:8px;overflow-x:auto}
 .photos img{height:110px;border-radius:10px;object-fit:cover;flex:none}
 /* 個人お届け先フォーム */
-.home-box{border:2px solid #e6d6bd;border-radius:14px;padding:14px;margin:6px 0 12px;background:#fffdf8}
+.home-box{border:2px solid var(--line);border-radius:14px;padding:14px;margin:6px 0 12px;background:var(--tint)}
 .home-h{font-weight:800;font-size:15px;margin-bottom:4px}
 .hf{margin-bottom:10px}
 .hf label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin-bottom:4px}
 .hf input,.hf select{width:100%}
-.req,.opt{font-size:10px;font-weight:800;padding:1px 6px;border-radius:4px;color:#fff;background:#d8322f}
+.req,.opt{font-size:10px;font-weight:800;padding:1px 6px;border-radius:4px;color:#fff;background:var(--accent)}
 .opt{background:#9a8a78}
 .ferr{color:#c62828;font-size:12px;font-weight:700;margin-top:3px;min-height:0}
 .ferr:empty{display:none}
-.hf input.bad,.hf select.bad{border-color:#d8322f;background:#fff4f3}
+.hf input.bad,.hf select.bad{border-color:var(--accent);background:#fff4f3}
 .hf input.good{border-color:#4f9a5d}
 .home-prev:empty{display:none}
-.home-prev{background:#f4ebdd;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.6}
+.home-prev{background:var(--tint2);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.6}
 .hp-t{font-size:12px;font-weight:800;color:var(--sub);margin-bottom:2px}
-.hero{position:relative;border-radius:18px;overflow:hidden;margin-bottom:14px;min-height:150px;background:linear-gradient(120deg,#f6e3c4,#f9d9b4 45%,#f4c9a6);display:flex;align-items:flex-end}
+.hero{position:relative;border-radius:18px;overflow:hidden;margin-bottom:14px;min-height:150px;background:linear-gradient(120deg,var(--tint2),var(--soft) 45%,var(--deco1));display:flex;align-items:flex-end}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero-text{position:relative;padding:18px 22px;background:linear-gradient(90deg,rgba(255,250,242,.92),rgba(255,250,242,.6) 70%,transparent);width:100%}
 .hero-title{font-size:28px;font-weight:900;color:var(--brand);line-height:1.15}
@@ -137,16 +140,16 @@ h3{font-size:16px;margin:0 0 8px}
 body{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
 main:has(.top-hero){max-width:none;padding:0}
 .top-hero{background:
-  radial-gradient(circle at 92% 18%,#f6c9a0 0 90px,transparent 91px),
-  radial-gradient(circle at 4% 88%,#f9dcb8 0 120px,transparent 121px),
-  radial-gradient(#e8b98c 1.6px,transparent 2px) 0 0/16px 16px,
-  #fbf0df;padding:28px 16px 34px;position:relative;overflow:hidden}
-.top-hero::before,.top-hero::after{content:"";position:absolute;width:70px;height:70px;border-radius:0 70% 0 70%;background:#e9a04a;opacity:.55;transform:rotate(25deg)}
-.top-hero::before{top:14px;left:46%}.top-hero::after{bottom:24px;right:38%;background:#d8322f;opacity:.35;width:50px;height:50px;transform:rotate(-30deg)}
+  radial-gradient(circle at 92% 18%,var(--deco1) 0 90px,transparent 91px),
+  radial-gradient(circle at 4% 88%,var(--deco2) 0 120px,transparent 121px),
+  radial-gradient(var(--deco3) 1.6px,transparent 2px) 0 0/16px 16px,
+  var(--soft);padding:28px 16px 34px;position:relative;overflow:hidden}
+.top-hero::before,.top-hero::after{content:"";position:absolute;width:70px;height:70px;border-radius:0 70% 0 70%;background:var(--accent2);opacity:.55;transform:rotate(25deg)}
+.top-hero::before{top:14px;left:46%}.top-hero::after{bottom:24px;right:38%;background:var(--accent);opacity:.35;width:50px;height:50px;transform:rotate(-30deg)}
 .top-in{max-width:1180px;margin:0 auto;display:grid;gap:26px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start;position:relative;z-index:1}
 @media(max-width:860px){.top-in{grid-template-columns:minmax(0,1fr)}}
 /* ===== ホーム画面に追加の案内 ===== */
-.a2hs{background:#f6ecdc;padding:12px 16px 0}
+.a2hs{background:var(--soft);padding:12px 16px 0}
 .a2hs-in{position:relative;max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:12px 44px 12px 12px;box-shadow:0 4px 14px rgba(107,68,35,.08)}
 .a2hs-ic{width:52px;height:52px;border-radius:12px;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .a2hs-t{flex:1;min-width:0;line-height:1.45}.a2hs-t b{display:block;font-size:15px}.a2hs-t span{font-size:12.5px;color:var(--sub)}
@@ -161,10 +164,10 @@ main:has(.top-hero){max-width:none;padding:0}
   .a2hs-btn{width:100%;min-height:46px}
 }
 /* ===== トップ：着用イメージ写真 ===== */
-.wear-hero{background:#f6ecdc;padding:22px 16px 4px}
-.wh{position:relative;max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);grid-template-areas:"copy photo" "copy wear";align-items:stretch;background:#fffaf2;border-radius:26px;overflow:hidden;box-shadow:0 16px 40px rgba(107,68,35,.2)}
+.wear-hero{background:var(--soft);padding:22px 16px 4px}
+.wh{position:relative;max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);grid-template-areas:"copy photo" "copy wear";align-items:stretch;background:var(--tint);border-radius:26px;overflow:hidden;box-shadow:0 16px 40px rgba(107,68,35,.2)}
 .wh-img,.wh-fallback{grid-area:photo;width:100%;aspect-ratio:3/2;height:100%;object-fit:cover;object-position:center 30%}
-.wh-fallback{display:flex;justify-content:center;align-items:center;gap:4%;padding:0 10%;background:linear-gradient(135deg,#fff7ea,#ead8bd)}
+.wh-fallback{display:flex;justify-content:center;align-items:center;gap:4%;padding:0 10%;background:linear-gradient(135deg,var(--tint),var(--tint2))}
 .wh-fallback>div{width:40%}
 .wh.ok .wh-fallback{display:none}
 .wh-copy{grid-area:copy;padding:34px 30px 30px 38px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
@@ -174,7 +177,7 @@ main:has(.top-hero){max-width:none;padding:0}
 .top-hero .top-in{grid-template-columns:minmax(0,1fr);max-width:760px}
 .wh-cta{display:inline-block;background:var(--accent);color:#fff;font-weight:800;font-size:16px;padding:13px 28px;border-radius:999px;text-decoration:none;box-shadow:0 6px 16px rgba(216,50,47,.3)}
 .wh-wear{grid-area:wear;display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border-top:1px solid var(--line)}
-.wh-lbl{font-size:11px;font-weight:800;color:#fff;background:#6b4423;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.wh-lbl{font-size:11px;font-weight:800;color:#fff;background:var(--brand);border-radius:6px;padding:3px 8px;white-space:nowrap}
 .wh-item{flex:1;font-size:14px;line-height:1.35}.wh-item b{display:block;font-size:14px}.wh-item small{font-size:11px;color:var(--sub)}
 .wh-more{border:1.5px solid var(--brand);background:#fff;color:var(--brand);font-weight:800;border-radius:999px;padding:8px 16px;font-size:13px;white-space:nowrap;min-height:40px}
 .wh figcaption{grid-area:photo;align-self:end;justify-self:end;margin:0 12px 10px 0;font-size:11px;color:#fff;background:rgba(0,0,0,.35);padding:2px 8px;border-radius:99px}
@@ -189,36 +192,36 @@ main:has(.top-hero){max-width:none;padding:0}
   .wh-copy .wb{font-size:52px}.wh-copy .wb2{font-size:24px}
   .wh-cta{width:100%;text-align:center;padding:14px;min-height:50px}
 }
-.limited{display:inline-block;background:#6b4423;color:#fff;font-weight:800;font-size:14px;padding:4px 12px;border-radius:6px}
-.wb{font-size:clamp(52px,9vw,96px);font-weight:900;color:#5b3a1e;margin:6px 0 0;line-height:1;letter-spacing:.01em}
-.wb2{font-size:clamp(24px,3.6vw,36px);font-weight:900;color:#5b3a1e;line-height:1.2}
+.limited{display:inline-block;background:var(--brand);color:#fff;font-weight:800;font-size:14px;padding:4px 12px;border-radius:6px}
+.wb{font-size:clamp(52px,9vw,96px);font-weight:900;color:var(--brand);margin:6px 0 0;line-height:1;letter-spacing:.01em}
+.wb2{font-size:clamp(24px,3.6vw,36px);font-weight:900;color:var(--brand);line-height:1.2}
 .aw{font-family:"Caveat",cursive;font-size:clamp(28px,3.6vw,40px);color:#8a5a2e;line-height:1;margin-top:2px}
-.catch{font-weight:800;font-size:17px;margin:12px 0 14px;color:#4a3020}
-.sched{background:#a7744a;color:#fff;border-radius:16px;padding:12px 14px;max-width:520px}
+.catch{font-weight:800;font-size:17px;margin:12px 0 14px;color:var(--ink)}
+.sched{background:var(--sched);color:#fff;border-radius:16px;padding:12px 14px;max-width:520px}
 .sched-h{text-align:center;font-weight:700;margin-bottom:6px}.sched-h b{font-size:24px;margin:0 4px}
 .sched-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;padding:3px 0}
-.sched-r span{background:#fbe3a8;color:#6b4423;font-weight:800;border-radius:999px;padding:1px 10px;font-size:12px;min-width:84px;text-align:center}
+.sched-r span{background:var(--tint2);color:var(--brand);font-weight:800;border-radius:999px;padding:1px 10px;font-size:12px;min-width:84px;text-align:center}
 .sched-r em{font-style:normal;font-size:12px;opacity:.9}
-.sched-r i{font-style:normal;background:#d8322f;border-radius:999px;padding:0 8px;font-size:11px;font-weight:800}
+.sched-r i{font-style:normal;background:var(--accent);border-radius:999px;padding:0 8px;font-size:11px;font-weight:800}
 .sched-r.past{opacity:.55}.sched-r.now{font-weight:800}
 .hero-pics{display:flex;gap:10px;margin-top:16px}
 .hero-pics>div{flex:1;max-width:150px;aspect-ratio:1;background:rgba(255,255,255,.55);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:8px}
 .hero-pics svg{width:90%}
 .start{background:#fff;border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(107,68,35,.15);border:2px solid #f1d9b5}
-.start h2{margin:0 0 6px;font-size:24px;color:#5b3a1e}
+.start h2{margin:0 0 6px;font-size:24px;color:var(--brand)}
 .start select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:16px;appearance:auto}
-.start select:disabled{background:#f6f2ec;color:#aaa}
+.start select:disabled{background:var(--tint2);color:#aaa}
 .start .field input{font-size:16px}
-select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #e9a04a;outline-offset:2px}
+select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
 .grp{background:#f2faf5;border:1px solid #cbe8d5;border-radius:12px;padding:10px 12px;margin-bottom:6px}
 .demo-hint{border-top:1px dashed var(--line);padding-top:8px;margin-bottom:0}
 .band{max-width:1180px;margin:0 auto;padding:30px 16px 6px}
-.sec{font-size:26px;color:#5b3a1e;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec{font-size:26px;color:var(--brand);margin:0 0 4px;display:flex;align-items:center;gap:10px}
 .sec::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--accent)}
 .lead{margin:0 0 14px;color:var(--sub)}
 .howto{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-.hw{background:#fff;border:2px solid #3b2a1e;border-radius:16px;padding:14px;position:relative}
-.hw .num{position:absolute;top:-14px;left:12px;width:32px;height:32px;border-radius:50%;background:#3b2a1e;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+.hw{background:#fff;border:2px solid var(--dark);border-radius:16px;padding:14px;position:relative}
+.hw .num{position:absolute;top:-14px;left:12px;width:32px;height:32px;border-radius:50%;background:var(--dark);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
 .hw b{display:block;font-size:17px;margin-top:6px}.hw p{margin:4px 0 0;font-size:14px;color:var(--sub)}
 .compare{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:16px}
 .compare>div{border-radius:16px;padding:12px 16px;background:#f3ede4}
@@ -228,7 +231,7 @@ select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visi
 .lu{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;text-align:left}
 .lu:hover{box-shadow:0 6px 18px rgba(122,74,38,.14)}
 .lu.closed{opacity:.55}
-.lu-img{aspect-ratio:1;background:linear-gradient(160deg,#fff7ea,#f3e6d2);border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.lu-img{aspect-ratio:1;background:linear-gradient(160deg,var(--tint),var(--tint2));border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
 .lu-img svg{width:78%}.lu-img .tag{position:absolute;top:8px;left:8px}
 .lu-no{font-size:12px;color:var(--sub);margin-top:6px}.lu-name{font-weight:800;line-height:1.3}
 .lu-price{color:var(--accent);font-weight:900;font-size:18px}.lu-price small{font-size:11px;color:var(--sub);font-weight:500}
@@ -238,26 +241,26 @@ select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visi
 .whoc b{font-size:16px}.whoc p{margin:6px 0 0;font-size:14px}
 .faq details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
 .faq summary{font-weight:800;cursor:pointer}.faq p{margin:8px 0 0;font-size:14px}
-.top-foot{max-width:1180px;margin:30px auto 0;padding:18px 16px 40px;border-top:3px solid #3b2a1e;font-size:13px}
+.top-foot{max-width:1180px;margin:30px auto 0;padding:18px 16px 40px;border-top:3px solid var(--dark);font-size:13px}
 .top-foot>div{margin-bottom:4px}
 /* トップのイメージ写真：AI写真をカタログの色味に寄せる額縁 */
 .hero-photo{position:relative;margin:4px 0 22px;max-width:560px;padding:10px;background:#fff;border-radius:26px;box-shadow:0 14px 34px rgba(107,68,35,.20);transform:rotate(-1.2deg)}
-.hp-frame{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:3/2;background:linear-gradient(160deg,#fff7ea,#f3e6d2)}
+.hp-frame{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:3/2;background:linear-gradient(160deg,var(--tint),var(--tint2))}
 .hp-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.92) sepia(.10) contrast(1.02)}
 .hp-frame::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(251,240,223,0) 55%,rgba(107,68,35,.28)),radial-gradient(circle at 15% 10%,rgba(255,226,180,.25),transparent 60%)}
 .hp-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4%;padding:8%}
 .hp-fallback>div{flex:1}.hp-fallback svg{width:100%}
 .hero-photo.ok .hp-fallback{display:none}
-.hp-tag{position:absolute;left:12px;bottom:12px;z-index:1;background:#fff;color:#5b3a1e;font-weight:900;border-radius:999px;padding:4px 14px;font-size:15px;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.hp-tag{position:absolute;left:12px;bottom:12px;z-index:1;background:#fff;color:var(--brand);font-weight:900;border-radius:999px;padding:4px 14px;font-size:15px;box-shadow:0 3px 10px rgba(0,0,0,.15)}
 .hp-tag small{font-size:10px;font-weight:500}
 .hero-photo figcaption{position:absolute;right:22px;bottom:18px;z-index:1;font-size:11px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .hero-photo:not(.ok) figcaption{display:none}
 .leaf{position:absolute;display:block;border-radius:0 70% 0 70%;pointer-events:none}
-.leaf.a{width:54px;height:54px;background:#e9a04a;top:-18px;right:28px;transform:rotate(30deg)}
-.leaf.b{width:38px;height:38px;background:#d8322f;top:6px;right:-12px;transform:rotate(-20deg);opacity:.85}
+.leaf.a{width:54px;height:54px;background:var(--accent2);top:-18px;right:28px;transform:rotate(30deg)}
+.leaf.b{width:38px;height:38px;background:var(--accent);top:6px;right:-12px;transform:rotate(-20deg);opacity:.85}
 .leaf.c{width:30px;height:30px;background:#9a6a3a;bottom:-10px;left:-8px;transform:rotate(60deg);opacity:.8}
 @media(prefers-reduced-motion:no-preference){.hero-photo{transition:transform .3s}.hero-photo:hover{transform:rotate(0)}}
-.seg{display:flex;gap:4px;background:#f4ebdd;border-radius:12px;padding:4px;margin-bottom:12px}
+.seg{display:flex;gap:4px;background:var(--tint2);border-radius:12px;padding:4px;margin-bottom:12px}
 .seg button{flex:1;border:none;background:none;border-radius:9px;padding:10px 6px;font-weight:800;font-size:14px;color:var(--sub);min-height:44px}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.3}
@@ -278,11 +281,11 @@ select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visi
 .addbar{margin-bottom:12px}
 .ship-warn{margin:0 0 12px;font-size:13px;font-weight:400;line-height:1.6}
 @media(max-width:600px){.oitems .oi-b{width:100%}.oitems .oi-b .btn{flex:1}}
-.codebox{background:#fff8ec;border:2px dashed var(--accent2);border-radius:12px;padding:10px 12px}
+.codebox{background:var(--tint);border:2px dashed var(--accent2);border-radius:12px;padding:10px 12px}
 .codebox label{display:block;font-weight:800;font-size:13px;margin-bottom:6px}
 .codebox input{flex:1;min-width:0;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
 .pendbar{border:2px solid var(--accent);background:#fff6f5}
-.bigcode{font-size:40px;font-weight:900;letter-spacing:.12em;background:#fff8ec;border:2px dashed var(--accent2);border-radius:14px;padding:10px;margin:10px 0}
+.bigcode{font-size:40px;font-weight:900;letter-spacing:.12em;background:var(--tint);border:2px dashed var(--accent2);border-radius:14px;padding:10px;margin:10px 0}
 @media(max-width:600px){
   .seg{flex-direction:column;gap:8px;background:none;padding:0}
   .seg button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;min-height:68px;padding:12px 16px;background:#fff;border:2px solid var(--line);border-radius:14px;text-align:left;color:var(--ink)}
@@ -303,27 +306,27 @@ select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visi
 @media(min-width:760px){.overlay{align-items:center}}
 .modal{background:#fff;width:100%;max-width:820px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px}
 @media(min-width:760px){.modal{border-radius:18px}}
-.modal .close{float:right;background:#f4ebdd;border:none;border-radius:50%;width:34px;height:34px;font-size:18px}
+.modal .close{float:right;background:var(--tint2);border:none;border-radius:50%;width:34px;height:34px;font-size:18px}
 .detail{display:grid;gap:18px;grid-template-columns:1fr}
 @media(min-width:760px){.detail{grid-template-columns:1fr 1.1fr}}
-.detail .img{background:linear-gradient(160deg,#fff7ea,#f3e6d2);border-radius:14px;display:flex;align-items:center;justify-content:center;padding:20px}
+.detail .img{background:linear-gradient(160deg,var(--tint),var(--tint2));border-radius:14px;display:flex;align-items:center;justify-content:center;padding:20px}
 .detail .img svg{width:85%;max-width:300px}
 .opt{margin:12px 0}
 .opt label.t{display:block;font-weight:700;font-size:13px;margin-bottom:6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
-.chip.on{border-color:var(--brand);background:#fff7ea;font-weight:700;box-shadow:inset 0 0 0 1px var(--brand)}
+.chip.on{border-color:var(--brand);background:var(--tint);font-weight:700;box-shadow:inset 0 0 0 1px var(--brand)}
 .chip .sw{width:14px;height:14px}
 .qty{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
-.qty button{border:none;background:#f7f0e4;width:38px;height:38px;font-size:18px}
+.qty button{border:none;background:var(--tint2);width:38px;height:38px;font-size:18px}
 .qty span{min-width:44px;text-align:center;font-weight:700}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:middle}
-th{background:#faf3e8;font-weight:700;white-space:nowrap}
+th{background:var(--tint);font-weight:700;white-space:nowrap}
 td.num,th.num{text-align:right}
 td.c,th.c{text-align:center}
 .size-table th,.size-table td{text-align:center;padding:4px 6px}
-.note{background:#fff8ec;border:1px solid #f1d9ad;border-radius:12px;padding:10px 12px;font-size:13px}
+.note{background:var(--tint);border:1px solid #f1d9ad;border-radius:12px;padding:10px 12px;font-size:13px}
 .note.blue{background:#eef5fb;border-color:#cfe1f0}
 .note.green{background:#eef8f1;border-color:#cbe8d5}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -340,7 +343,7 @@ td.c,th.c{text-align:center}
 .bar{height:10px;background:#f1e7d8;border-radius:5px;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent))}
 .line-item{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.line-item svg{width:56px;height:56px;flex:none;background:#fbf3e6;border-radius:10px;padding:4px}
+.line-item svg{width:56px;height:56px;flex:none;background:var(--tint);border-radius:10px;padding:4px}
 .line-item .meta{flex:1;font-size:13px}
 .line-item .meta b{font-size:14px}
 .steps{display:flex;gap:6px;margin:6px 0 14px;flex-wrap:wrap}
@@ -350,9 +353,9 @@ td.c,th.c{text-align:center}
 .matrix th,.matrix td{text-align:center;border:1px solid var(--line);padding:4px 6px}
 .matrix td.l{text-align:left;white-space:nowrap}
 .matrix td.z{color:#ccc}
-.matrix td.n{font-weight:800;background:#fff7ea}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#3b2a1e;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.2)}
-.cardform{background:linear-gradient(135deg,#40342a,#7a4a26);color:#fff;border-radius:14px;padding:14px}
+.matrix td.n{font-weight:800;background:var(--tint)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.cardform{background:linear-gradient(135deg,var(--dark),var(--brand));color:#fff;border-radius:14px;padding:14px}
 .cardform input{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff}
 .cardform input::placeholder{color:rgba(255,255,255,.55)}
 .cardform label{color:#f5e6d3}
@@ -387,6 +390,7 @@ td.c,th.c{text-align:center}
   .demo-bar .lg{display:none}.demo-bar .sm{display:inline}
   .demo-note{white-space:nowrap;font-size:11px;opacity:.85}
   .demo-bar .roles{flex-wrap:nowrap;overflow-x:auto;gap:4px}
+  .demo-bar{flex-wrap:wrap}.demo-bar .season-sel{order:3;flex-basis:100%;max-width:none;margin-top:2px}
   .demo-bar button{white-space:nowrap;padding:5px 10px}
   /* ヘッダー：ロゴ1行、ナビは下のタブバーへ */
   header.app .in{padding:8px 14px}
@@ -406,7 +410,7 @@ td.c,th.c{text-align:center}
   .tabbar:not([hidden]){display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(59,42,30,.08)}
   .tabbar button{position:relative;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--sub);padding:6px 0;min-height:52px;border-radius:12px}
   .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-  .tabbar button.on{color:var(--accent);background:#fff5ec}
+  .tabbar button.on{color:var(--accent);background:var(--tint)}
   .tabbar .badge{position:absolute;top:2px;left:calc(50% + 6px);margin:0}
   .toast{bottom:calc(80px + env(safe-area-inset-bottom));max-width:92vw;text-align:center}
   /* 共通：押しやすさ・iPhoneの自動ズーム防止 */
@@ -437,14 +441,14 @@ td.c,th.c{text-align:center}
   .kpi{padding:10px}.kpi .v{font-size:19px}
   .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:none;overflow:visible}
   .tabs button{white-space:normal;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:10px 6px;min-height:48px;font-size:13px;line-height:1.3}
-  .tabs button.on{border-color:var(--accent);background:#fff5ec;color:var(--accent)}
+  .tabs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
   /* サイズ×カラーの集計表 → カード型リスト */
   .mx-tbl{display:none}.mlist{display:block}
   .mx>.row{gap:4px 8px}
   .mlist li{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:6px;background:#fffdf9}
   .mlist .sw{display:inline-block;vertical-align:-3px;margin-right:4px}
   .ml-sz{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
-  .ml-sz span{background:#f4ebdd;border-radius:8px;padding:1px 8px;font-size:13px}
+  .ml-sz span{background:var(--tint2);border-radius:8px;padding:1px 8px;font-size:13px}
   .ml-t{text-align:right;font-weight:800;font-size:14px}
   /* 一覧表 → 1件ずつのカード */
   .st-card{padding:0;background:none;border:none}
@@ -473,6 +477,7 @@ td.c,th.c{text-align:center}
 </head>
 <body>
 <div class="demo-bar noprint">
+  <select id="seasonSel" class="season-sel" aria-label="表示するシーズン"></select>
   <span class="demo-note">デモ版<span class="lg">：データはこのブラウザ内だけに保存されます。決済は模擬で、実際の請求は発生しません。</span><span class="sm">（模擬決済）</span></span>
   <div class="roles">
     <button data-role="staff">職員<span class="lg">（個人）</span></button>
@@ -486,100 +491,52 @@ td.c,th.c{text-align:center}
 <main id="app"></main>
 <div id="modalRoot"></div>
 
+<!-- シーズンの読み込み：seasons/current.js で公開中のシーズンを決め、そのフォルダの season.js を読みます -->
+<script src="seasons/current.js"></script>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search).get('season');
+  var id=(q&&/^[\w-]+$/.test(q))?q:(window.CURRENT_SEASON||'2026-warmbiz');
+  window.SEASON_ID=id;
+  document.write('<script src="seasons/'+id+'/season.js"><\/script>');
+})();
+</script>
 <script>
 /* =====================================================================
-   ★ 差し替え設定（ここだけ編集すれば、タイトルと画像を入れ替えられます）
+   ★ シーズン設定の読み込み
    ---------------------------------------------------------------------
-   ・画像は、この index.html と同じ場所にある「images」フォルダに置きます。
-   ・ファイルが無い／名前が違う場合は、自動で仮のイラストが表示されます。
-   ・商品のカラー別画像は「images/p1_ネイビー.jpg」のように
-     「商品番号_カラー名.jpg」で置くと、色を選んだときに切り替わります。
+   タイトル・配色・受付期間・送料・商品・写真は、このファイルではなく
+   seasons/〈シーズン名〉/season.js に書いてあります。
+   どのシーズンを表示するかは seasons/current.js で切り替えます。
    ===================================================================== */
+if(!window.SEASON){
+  document.body.innerHTML='<div style="padding:40px 20px;text-align:center;font-family:sans-serif"><h2>シーズンの設定が読み込めませんでした</h2><p>seasons フォルダと current.js の CURRENT_SEASON（または URL の ?season=）を確認してください。</p><p><a href="./">公開中のシーズンを開く</a></p></div>';
+  throw new Error('season not found: '+window.SEASON_ID);
+}
+const SEASON = window.SEASON;
+const IMG = f => f ? (/^(https?:|\/|data:)/.test(f) ? f : (SEASON.imageDir||'images/') + f) : '';
 const CONFIG = {
-  // 主タイトル・サブタイトル（ヘッダーとカタログ上部に表示）
-  title:    '2026 チーバくん WARM BIZ',
-  subtitle: 'Autumn & Winter',
-  catch:    'この冬大活躍！ 職場で着られるチーバくんビジネスウェア',
-  badges:   ['期間限定','数量限定'],   // タイトル下のマーク
-  // カタログ上部のメインビジュアル（横長の写真がおすすめ）
-  heroImage: 'images/top-photo.jpg',
-  // トップページのイメージ写真（AI生成のフリース着用写真。横長 3:2 推奨）。無い場合は商品イラストを表示
-  topImage: 'images/top-photo.jpg',
-  topImageNote: '※イメージ（AI生成）',
-  topWearPid: 'p1',                    // トップの写真で着ている商品（「詳しく見る」で開く）
-  topWearLabel: '①フリース',
-  topWearColors: 'ネイビー／オフホワイト',  // 写真で着ている色
-  // 画像の拡張子（jpg / png / webp）
-  ext: 'jpg',
-  // 商品ごとの画像（p1〜p8 は カタログの①〜⑧。2026 WARM BIZ カタログから切り出し）
-  //   main   : 一覧や詳細で表示するメイン画像
-  //   photos : 詳細画面に並べる着用イメージ写真（何枚でも可）
-  products: {
-    p1: { main:'images/p1.jpg', photos:['images/p1_photo1.jpg','images/p1_photo2.jpg'] }, // ①フリース
-    p2: { main:'images/p2.jpg', photos:['images/p2_photo1.jpg'] }, // ②トレーナー
-    p3: { main:'images/p3.jpg', photos:['images/p3_photo1.jpg'] }, // ③ドライ長袖ポロシャツ
-    p4: { main:'images/p4.jpg', photos:['images/p4_photo1.jpg','images/p4_photo2.jpg'] }, // ④カーディガン
-    p5: { main:'images/p5.jpg', photos:['images/p5_photo1.jpg'] }, // ⑤スタッフジャケット
-    p6: { main:'images/p6.jpg', photos:['images/p6_photo1.jpg'] }, // ⑥ドライポロシャツ
-    p7: { main:'images/p7.jpg', photos:['images/p7_photo1.jpg','images/p7_photo2.jpg'] }, // ⑦ドライ長袖Tシャツ
-    p8: { main:'images/p8.jpg', photos:[] }, // ⑧チャリティー
-  },
+  title: SEASON.title, shortName: SEASON.shortName||SEASON.title, subtitle: SEASON.subtitle||'',
+  catch: SEASON.catch||'', badges: SEASON.badges||[], mailItems: SEASON.mailItems||'チーバくんウェア',
+  heroImage: IMG(SEASON.heroImage), topImage: IMG(SEASON.topImage),
+  topImageNote: SEASON.topImageNote||'', topImageAlt: SEASON.topImageAlt||'着用イメージ',
+  topWearPid: SEASON.topWearPid, topWearLabel: SEASON.topWearLabel||'', topWearColors: SEASON.topWearColors||'',
+  imageDir: SEASON.imageDir||'images/', ext: SEASON.ext||'jpg',
+  products: Object.fromEntries((SEASON.products||[]).map(p=>[p.id,{main:IMG(p.images&&p.images.main),photos:((p.images&&p.images.photos)||[]).map(IMG)}])),
 };
+// 配色をシーズンの色に切り替える
+(function(t){
+  if(!t)return;const r=document.documentElement.style;
+  Object.entries(t).forEach(([k,v])=>r.setProperty('--'+k,v));
+  const m=document.querySelector('meta[name="theme-color"]');if(m&&t.brand)m.setAttribute('content',t.brand);
+})(SEASON.theme);
 
-/* ================= マスタデータ（2026 WARM BIZ カタログより） ================= */
-const TODAY = new Date('2026-12-20T10:00:00+09:00'); // デモ用の「今日」
-const PERIODS = [
-  {id:1,name:'第1回受付',from:'2026-09-25',to:'2026-10-26',deliver:'2026-12-01'},
-  {id:2,name:'第2回受付',from:'2026-10-27',to:'2026-11-25',deliver:'2026-12-28'},
-  {id:3,name:'最終受付',from:'2026-11-26',to:'2026-12-25',deliver:'2027-02-05'},
-];
-const COLORS = {
-  'オフホワイト':'#efece4','ネイビー':'#25304d','ブラック':'#1d1d1f','レッド':'#d8322f','グレー':'#b9babb',
-  'オートミール':'#d9d3c7','ディープネイビー':'#1f2742','アーミーグリーン':'#3e4a2f','スモークブラック':'#3c3c3e','杢グレー':'#a9aaac','バーガンディ':'#7a2232',
-  'メトロブルー':'#2c3d7a','ライトベージュ':'#ece5d6','ライトパープル':'#b9a4d9',
-  'アッシュ':'#d6d6d4','スモーキーグリーン':'#7f9c8c',
-  'ライム':'#9ad13b','シルバーグレー':'#c2c4c6','パープル':'#4b3a8c',
-  'ホワイト':'#f7f7f7','ダークグレー':'#55575a','インディゴ':'#2a4d8f',
-  'ヘイジーブルー':'#6f87a0','グレージュ':'#d6d1c6','バナナ':'#f0b740',
-};
-const EMB = ['横向き刺繍','おてふり刺繍'];
-const SZ6 = ['SS','S','M','L','LL','3L'];
-const PRODUCTS = [
-  {id:'p1',no:'①',name:'フリース',shape:'jacket',price:5610,designs:EMB,
-    colors:['オフホワイト','ネイビー','ブラック','レッド','グレー'],sizes:['S','M','L','XL','XXL'],
-    spec:'男女兼用／ポリエステル100%／サイドポケット付き・黒パイピング',
-    chart:{'身丈':[63,66,69,72,74],'身巾':[49,52,55,59,63],'肩巾':[43,44.5,46,48,50],'袖丈':[57,60.5,62,63.5,64.5]}},
-  {id:'p2',no:'②',name:'トレーナー',shape:'crew',price:2970,designs:['プリント（CHIBA）'],
-    colors:['オートミール','ディープネイビー','アーミーグリーン','スモークブラック','杢グレー','バーガンディ'],newColor:'スモークブラック',sizes:['S','M','L','XL','2XL'],
-    spec:'男女兼用／綿100%（杢グレー・オートミール：綿93% ポリ7%）／裏毛',
-    chart:{'身丈':[64,67,70,73,76],'身巾':[47,50,53,56,59],'肩巾':[41,44,47,50,53],'袖丈':[61,62,63,63,64]}},
-  {id:'p3',no:'③',name:'ドライ長袖ポロシャツ',shape:'lpolo',price:2750,price3L:2860,designs:[...EMB,'プリント'],
-    colors:['メトロブルー','ブラック','ライトベージュ'],sizes:SZ6,
-    spec:'男女兼用／ポリエステル100% メッシュ／吸汗速乾・UVカット・左胸ポケット',
-    chart:{'身丈':[62,65,68,71,74,77],'身巾':[44,47,50,53,56,60],'肩巾':[42,44,46,48,50,53],'袖丈':[57,59,60,61,62,63]}},
-  {id:'p4',no:'④',name:'カーディガン',shape:'cardigan',price:5280,designs:[...EMB,'プリント（Enjoy every day）'],
-    colors:['アッシュ','ブラック','スモーキーグリーン'],sizes:['M','L','XL'],
-    spec:'男女兼用／綿100%（アッシュ：綿98% ポリ2%）／天竺',
-    chart:{'身丈':[70,73,76],'身巾':[56,59,62],'肩巾':[54,57,60],'袖丈':[61,62,63]}},
-  {id:'p5',no:'⑤',name:'スタッフジャケット',shape:'jacket',price:3740,designs:['プリント（CHIBA CHI-BA+KUN）'],
-    colors:['ネイビー','ライム','シルバーグレー','パープル','ブラック'],sizes:['S','M','L','XL','XXL'],
-    spec:'男女兼用／ポリエステル100% マイクロリップストップ／撥水・サイドポケット',
-    chart:{'身丈':[63,67,70,73,75],'身巾':[52,56,60,64,68],'肩巾':[42,45,48,51,54],'袖丈':[62,63,64,65,66]}},
-  {id:'p6',no:'⑥',name:'ドライポロシャツ',shape:'polo',price:2310,price3L:2530,designs:[...EMB,'プリント'],
-    colors:['メトロブルー','ライトパープル','ブラック','ネイビー','バーガンディ','ライトベージュ','アーミーグリーン'],sizes:SZ6,
-    spec:'男女兼用／ポリエステル100% メッシュ／吸汗速乾・UVカット・左胸ポケット',
-    chart:{'身丈':[62,65,68,71,74,77],'身巾':[44,47,50,53,56,60],'肩巾':[42,44,46,48,50,53],'袖丈':[19,20,21,22,23,25]}},
-  {id:'p7',no:'⑦',name:'ドライ長袖Tシャツ',shape:'long',price:2200,price3L:2420,designs:['左袖プリント'],
-    colors:['ホワイト','スモークブラック','ダークグレー','インディゴ','ネイビー'],newColor:'スモークブラック',sizes:SZ6,
-    spec:'男女兼用／ポリエステル100%／吸汗速乾・UVカット（インナー使いは小さめ推奨）',
-    chart:{'身丈':[62,65,68,71,74,77],'身巾':[42,45,48,51,54,58],'肩巾':[39,41,43,45,47,50],'袖丈':[58,60,61,62,63,64]}},
-  {id:'p8',no:'⑧',name:'チャリティー Tシャツ・ポロシャツ',shape:'tee',price:3300,designs:['Tシャツ','ポロシャツ'],
-    colors:['ヘイジーブルー','グレージュ','バナナ','バーガンディ','ネイビー','ダークグレー'],sizes:['S','M','L','XL(LL)'],
-    colorByDesign:{'Tシャツ':['ヘイジーブルー','グレージュ','バナナ'],'ポロシャツ':['バーガンディ','ネイビー','ダークグレー']},
-    onlyPeriod:1,spec:'BY YOUR SIDE／令和8年8月千葉県豪雨チャリティー（収益は全額寄付）',
-    chart:{'身丈':[65,69,73,77],'身巾':[49,52,55,58],'肩巾':[42,46,50,54],'袖丈':[19,20,22,24]}},
-];
-const FREE_SHIP = 28000, SHIP = 700;
+/* ================= マスタデータ（シーズン設定より） ================= */
+const TODAY = SEASON.demoToday ? new Date(SEASON.demoToday) : new Date(); // デモ用の「今日」
+const PERIODS = SEASON.periods;
+const COLORS = SEASON.colors;
+const PRODUCTS = SEASON.products;
+const FREE_SHIP = SEASON.shipping.free, SHIP = SEASON.shipping.fee;
 
 /* ================= 所属の一覧（プルダウンの中身） =================
    本番では管理画面から追加・編集する想定。県庁以外の名称はデモ用の架空のサンプルです。 */
@@ -609,47 +566,38 @@ const typeOf=org=>(ORGS.find(o=>o.org===org)||{}).type||'company';
 const WHOLE='部署なし（全体でまとめる）';
 
 /* ================= 状態（localStorage） ================= */
-const KEY='chiba-order-demo-v3';
+const KEY='chiba-order-demo-v4-'+SEASON.id;   // シーズンごとに保存先を分ける（注文が混ざらない）
 function seed(){
-  const d = (id,code,org,name,lead,zip,addr,tel,deadline,status)=>({id,code,type:typeOf(org),org,name,lead,zip,addr,tel,fax:tel.replace(/\d$/,'9'),deadline,status,orderNo:status==='open'?null:'W26-'+id.toUpperCase()});
+  const yy=SEASON.codeYear||String(TODAY.getFullYear()).slice(-2), pre=SEASON.orderPrefix||('W'+yy);
+  // 部署の締切日は、そのシーズンの最終受付日から逆算
+  const last=new Date(PERIODS[PERIODS.length-1].to+'T00:00:00');
+  const dl=n=>{const t=new Date(last.getTime()-n*86400000);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+  const d = (id,code,org,name,lead,zip,addr,tel,deadline,status)=>({id,code:code+yy,type:typeOf(org),org,name,lead,zip,addr,tel,fax:tel.replace(/\d$/,'9'),deadline,status,orderNo:status==='open'?null:pre+'-'+id.toUpperCase()});
   const depts=[
-    d('d1','SOMU26','千葉県庁 本庁舎','総務部 総務課','佐藤 美咲','260-8667','千葉市中央区市場町1-1','043-223-0000','2026-12-23','open'),
-    d('d2','KANKO26','千葉県庁 本庁舎','商工労働部 観光企画課','鈴木 健','260-8667','千葉市中央区市場町1-1','043-223-1111','2026-12-22','open'),
-    d('d3','CHUO26','千葉県立ちば中央高等学校','職員室','田中 裕子','260-0000','千葉市中央区（サンプル）','043-000-0000','2026-12-12','ordered'),
-    d('d4','SUKU26','すくすく保育園','園全体','松本 ゆり','270-0000','千葉県船橋市（サンプル）','047-000-0000','2026-12-24','open'),
-    d('d5','BOSO26','房総サンプル物産株式会社',WHOLE,'石井 誠','299-0000','千葉県市原市（サンプル）','0436-00-0000','2026-12-25','open'),
+    d('d1','SOMU','千葉県庁 本庁舎','総務部 総務課','佐藤 美咲','260-8667','千葉市中央区市場町1-1','043-223-0000',dl(2),'open'),
+    d('d2','KANKO','千葉県庁 本庁舎','商工労働部 観光企画課','鈴木 健','260-8667','千葉市中央区市場町1-1','043-223-1111',dl(3),'open'),
+    d('d3','CHUO','千葉県立ちば中央高等学校','職員室','田中 裕子','260-0000','千葉市中央区（サンプル）','043-000-0000',dl(13),'ordered'),
+    d('d4','SUKU','すくすく保育園','園全体','松本 ゆり','270-0000','千葉県船橋市（サンプル）','047-000-0000',dl(1),'open'),
+    d('d5','BOSO','房総サンプル物産株式会社',WHOLE,'石井 誠','299-0000','千葉県市原市（サンプル）','0436-00-0000',dl(0),'open'),
   ];
   const o=(deptId,staffName,items,daysAgo,last4,pend)=>{
     const t=new Date(TODAY.getTime()-daysAgo*86400000);
     const its=items.map(([pid,design,color,size,qty])=>({pid,design,color,size,qty,unit:unitPrice(pid,size)}));
     const dd=depts.find(x=>x.id===deptId);
-    return {id:'o'+Math.random().toString(36).slice(2,8),no:null,uid:'u-'+staffName,deptId:pend?null:deptId,staffName,email:'',
+    return {id:'o'+Math.random().toString(36).slice(2,8),no:null,uid:'u-'+staffName,deptId:pend?null:deptId,staffName,email:'',season:SEASON.id,
       pickType:pend?pend[0]:dd.type,pickOrg:pend?pend[1]:dd.org,pickUnit:pend?pend[2]:dd.name,
       items:its,total:its.reduce((s,i)=>s+i.unit*i.qty,0),paidAt:t.toISOString(),last4,status:pend?'pending':'paid'};
   };
-  const orders=[
-    o('d1','佐藤 美咲',[['p1','おてふり刺繍','ネイビー','M',1]],4,'4242'),
-    o('d1','高橋 直人',[['p6','横向き刺繍','メトロブルー','L',2],['p7','左袖プリント','ネイビー','L',1]],3,'1881'),
-    o('d1','伊藤 さくら',[['p4','プリント（Enjoy every day）','スモーキーグリーン','M',1]],3,'0005'),
-    o('d1','渡辺 翔',[['p5','プリント（CHIBA CHI-BA+KUN）','ブラック','XL',1],['p2','プリント（CHIBA）','スモークブラック','XL',1]],2,'4444'),
-    o('d1','山本 恵',[['p3','おてふり刺繍','ライトベージュ','S',1]],1,'5100'),
-    o('d2','鈴木 健',[['p1','横向き刺繍','グレー','L',1]],2,'4242'),
-    o('d2','中村 彩',[['p6','プリント','ライトパープル','S',1]],1,'3333'),
-    o('d3','田中 裕子',[['p1','おてふり刺繍','オフホワイト','S',1],['p6','おてふり刺繍','ネイビー','M',1]],10,'4242'),
-    o('d3','小林 大輔',[['p5','プリント（CHIBA CHI-BA+KUN）','ネイビー','L',2],['p1','横向き刺繍','ブラック','XL',1]],9,'7777'),
-    o('d3','加藤 由美',[['p4','おてふり刺繍','アッシュ','M',1],['p2','プリント（CHIBA）','オートミール','M',1]],9,'2222'),
-    o('d3','吉田 拓也',[['p1','横向き刺繍','ネイビー','XXL',2],['p3','横向き刺繍','メトロブルー','3L',2]],8,'9090'),
-    o('d3','山口 恵子',[['p7','左袖プリント','ホワイト','M',3]],8,'1234'),
-    o('d4','松本 ゆり',[['p5','プリント（CHIBA CHI-BA+KUN）','ライム','M',1],['p7','左袖プリント','インディゴ','M',1]],2,'4242'),
-    o('d4','井上 あや',[['p5','プリント（CHIBA CHI-BA+KUN）','ライム','S',1]],1,'6060'),
-    o('d4','木村 なな',[['p6','おてふり刺繍','ライトパープル','M',2]],1,'8181'),
-    o('d5','石井 誠',[['p5','プリント（CHIBA CHI-BA+KUN）','ネイビー','L',3],['p1','横向き刺繍','ネイビー','L',2]],3,'4242'),
-    o('d5','森田 亮',[['p5','プリント（CHIBA CHI-BA+KUN）','ネイビー','XL',2]],2,'5151'),
-    // 仮注文（部署コード未入力）
-    o(null,'小川 健太',[['p6','横向き刺繍','ネイビー','L',1]],1,'3141',['pref','千葉県庁 本庁舎','総務部 総務課']),
-    o(null,'原田 智子',[['p4','おてふり刺繍','アッシュ','M',1]],0,'2718',['pref','千葉県庁 本庁舎','総務部 総務課']),
-    o(null,'藤井 拓',[['p2','プリント（CHIBA）','杢グレー','L',1]],0,'1618',['company','房総サンプル物産株式会社','']),
-  ];
+  // デモ注文：シーズン設定に demoOrders があればそれを使い、無ければ商品一覧から自動で作る
+  let list=SEASON.demoOrders;
+  if(!list){
+    const names=[['d1','佐藤 美咲'],['d1','高橋 直人'],['d1','伊藤 さくら'],['d1','渡辺 翔'],['d2','鈴木 健'],['d2','中村 彩'],['d3','田中 裕子'],['d3','小林 大輔'],['d3','加藤 由美'],['d4','松本 ゆり'],['d4','井上 あや'],['d5','石井 誠'],['d5','森田 亮']];
+    const pick=i=>{const p=PRODUCTS[i%PRODUCTS.length];return [p.id,p.designs[i%p.designs.length],p.colors[i%p.colors.length],p.sizes[Math.min(2,p.sizes.length-1)],1+(i%3===0?1:0)]};
+    list=names.map(([dep,nm],i)=>[dep,nm,[pick(i)].concat(i%4===1?[pick(i+3)]:[]),(i%5)+1,String(1000+i*137).slice(-4)]);
+    list.push([null,'小川 健太',[pick(2)],1,'3141',['pref','千葉県庁 本庁舎','総務部 総務課']]);
+    list.push([null,'藤井 拓',[pick(5)],0,'1618',['company','房総サンプル物産株式会社','']]);
+  }
+  const orders=list.map(a=>o(...a));
   orders.forEach((x,i)=>x.no='A'+String(2601+i));
   return {role:'staff',staff:null,cart:[],depts,orders,leadDept:'d1',seq:2700};
 }
@@ -671,7 +619,7 @@ function unitPrice(pid,size){const p=P(pid);return size==='3L'&&p.price3L?p.pric
 const fmtD=s=>{const d=new Date(s);return `${d.getMonth()+1}/${d.getDate()}`};
 const fmtDT=s=>{const d=new Date(s);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function currentPeriod(){return PERIODS.find(p=>TODAY>=new Date(p.from)&&TODAY<=new Date(p.to+'T23:59:59'))||PERIODS[2]}
+function currentPeriod(){return PERIODS.find(p=>TODAY>=new Date(p.from)&&TODAY<=new Date(p.to+'T23:59:59'))||PERIODS[PERIODS.length-1]}
 function isAvailable(p){return !p.onlyPeriod||p.onlyPeriod===currentPeriod().id}
 function deptOrders(id){return S.orders.filter(o=>o.deptId===id&&o.status==='paid')}
 function deptTotals(id){
@@ -733,7 +681,7 @@ function picOk(img){img.style.display='block';const s=img.nextElementSibling;if(
 function picErr(img){const fb=img.dataset.fb;if(fb&&!img.src.endsWith(encodeURI(fb))){img.dataset.fb='';img.src=fb}else img.remove()}
 function pic(p,color,design){
   const conf=CONFIG.products[p.id]||{};
-  const colorSrc=`images/${p.id}_${color}.${CONFIG.ext}`;
+  const colorSrc=`${CONFIG.imageDir}${p.id}_${color}.${CONFIG.ext}`;
   return `<span class="pic"><img alt="${esc(p.name)} ${esc(color)}" src="${esc(colorSrc)}" data-fb="${esc(conf.main||'')}" style="display:none" onload="picOk(this)" onerror="picErr(this)">${garment(p,color,design)}</span>`;
 }
 function photosHTML(p){
@@ -829,6 +777,14 @@ function fitTitle(){
 window.addEventListener('resize',()=>fitTitle());
 let view='catalog', adminTab='depts', leadTab='summary';
 function go(v){view=v;render();scrollTo(0,0)}
+// デモ版：上部の帯でシーズンを切り替えて確認できる（?season= を付けて開き直す）
+(function(){
+  const sel=document.getElementById('seasonSel');if(!sel)return;
+  const list=(window.SEASON_LIST||[{id:SEASON.id,label:SEASON.title}]);
+  if(!list.some(s=>s.id===SEASON.id))list.push({id:SEASON.id,label:SEASON.title});
+  sel.innerHTML=list.map(s=>`<option value="${esc(s.id)}"${s.id===SEASON.id?' selected':''}>${esc(s.label)}${s.id===window.CURRENT_SEASON?'（公開中）':''}</option>`).join('');
+  sel.onchange=()=>{const u=new URL(location.href);if(sel.value===window.CURRENT_SEASON)u.searchParams.delete('season');else u.searchParams.set('season',sel.value);location.href=u.toString()};
+})();
 function render(){document.title=CONFIG.title+' 注文アプリ（デモ）';renderHeader();fitTitle();({staff:renderStaff,lead:renderLead,admin:renderAdmin})[S.role]();stackTables();}
 // スマホでは表をカード型に：各セルに見出しを付ける
 function stackTables(){document.querySelectorAll('#app table.stack').forEach(t=>{const h=[...t.rows[0].cells].map(c=>c.textContent.trim());[...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{if(h[i])c.dataset.label=h[i]}))})}
@@ -897,16 +853,16 @@ function renderTop(){
       <div class="lu-no">${p.no}</div><div class="lu-name">${p.name}</div>
       <div class="lu-price">${yen(p.price)}<small>（税込）</small></div>
       <div class="swatches">${p.colors.map(c=>`<span class="sw" style="background:${COLORS[c]}" title="${esc(c)}"></span>`).join('')}</div></button>`}).join('');
-  const wp=P(CONFIG.topWearPid)||P('p1');
+  const wp=P(CONFIG.topWearPid)||PRODUCTS[0];
   $('#app').innerHTML=`
   <section class="wear-hero">
     <figure class="wh">
-      <img class="wh-img" src="${esc(CONFIG.topImage)}" alt="オフィスでフリースを着て仕事をする男女（着用イメージ）" onload="this.closest('.wh').classList.add('ok')" onerror="this.remove()">
-      <div class="wh-fallback" aria-hidden="true">${['ネイビー','オフホワイト'].map(c=>`<div>${pic(wp,c,wp.designs[0])}</div>`).join('')}</div>
+      <img class="wh-img" src="${esc(CONFIG.topImage)}" alt="${esc(CONFIG.topImageAlt)}" onload="this.closest('.wh').classList.add('ok')" onerror="this.remove()">
+      <div class="wh-fallback" aria-hidden="true">${wp.colors.slice(0,2).map(c=>`<div>${pic(wp,c,wp.designs[0])}</div>`).join('')}</div>
       <div class="wh-copy">
         <a class="wh-cta" href="#start" id="toStartTop">注文をはじめる</a>
         <div class="sched">
-          <div class="sched-h">お申込み受付期間 <b>${fmtD(PERIODS[2].to)}</b> まで</div>
+          <div class="sched-h">お申込み受付期間 <b>${fmtD(PERIODS[PERIODS.length-1].to)}</b> まで</div>
           ${PERIODS.map(p=>`<div class="sched-r ${p.id===cp.id?'now':TODAY>new Date(p.to+'T23:59:59')?'past':''}"><span>${p.name}</span>${fmtD(p.from)} 〜 ${fmtD(p.to)}<em>納品 ${fmtD(p.deliver)} まで</em>${p.id===cp.id?'<i>受付中</i>':''}</div>`).join('')}
         </div>
       </div>
@@ -976,7 +932,7 @@ function renderTop(){
 
   bindA2hs();
   const ts=$('#toStartTop');if(ts)ts.onclick=e=>{e.preventDefault();$('#start').scrollIntoView({behavior:'smooth'})};
-  document.querySelectorAll('[data-lu]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.lu);if(!isAvailable(p))return toast('チャリティー商品は第1回受付期間のみの販売でした');openProduct(p)});
+  document.querySelectorAll('[data-lu]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.lu);if(!isAvailable(p))return toast(`「${p.name}」は${(PERIODS.find(x=>x.id===p.onlyPeriod)||{}).name||'特定の受付期間'}のみの販売でした`);openProduct(p)});
   document.querySelectorAll('[data-go2]').forEach(b=>b.onclick=()=>go(b.dataset.go2));
   const sw=$('#switchMe');if(sw)sw.onclick=()=>{S.staff=null;S.cart=[];save();renderTop();$('#start').scrollIntoView({behavior:'smooth'})};
   bindCodeBox();
@@ -1029,7 +985,7 @@ function drawStartBody(){
       <div class="field"><label for="nLead">お名前（幹事）</label><input id="nLead" placeholder="例：千葉 太郎" autocomplete="name"></div>
       <div class="row"><div class="field" style="flex:1"><label for="nZip">郵便番号</label><input id="nZip" placeholder="260-8667"></div><div class="field" style="flex:1.4"><label for="nTel">電話番号</label><input id="nTel" placeholder="043-000-0000"></div></div>
       <div class="field"><label for="nAddr">お届け先住所</label><input id="nAddr" placeholder="千葉市中央区市場町1-1"></div>
-      <div class="field"><label for="nDl">締切日（${currentPeriod().name}は ${fmtD(currentPeriod().to)} まで）</label><input type="date" id="nDl" value="${currentPeriod().to}" min="2026-12-20" max="${currentPeriod().to}"></div>
+      <div class="field"><label for="nDl">締切日（${currentPeriod().name}は ${fmtD(currentPeriod().to)} まで）</label><input type="date" id="nDl" value="${currentPeriod().to}" min="${TODAY.toISOString().slice(0,10)}" max="${currentPeriod().to}"></div>
       <button class="btn red block" id="nBtn">グループを作って部署コードを発行する</button>`;
     bindOrgPicker('lk',()=>{const p=getPick('lk'),d=p.done&&S.depts.find(x=>x.org===p.org&&x.name===p.unit);
       $('#lkInfo').innerHTML=d?`<div class="note">このグループはすでに ${esc(d.lead)} さんが幹事として作成済みです。部署コードを ${esc(d.lead)} さんにお尋ねください。</div>`:'';
@@ -1126,7 +1082,7 @@ function staffCatalog(){
       </button>`}).join('')}</div>
     <p class="muted" style="margin-top:16px">※イラストはイメージです（本番ではカタログ写真を掲載します）。受注生産のため、注文確定後のキャンセル・交換・サイズ変更はできません。部署の締切前であれば、アプリから取り消しできます。</p>`;
   bindLeave();
-  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.p);if(!isAvailable(p))return toast('チャリティー商品は第1回受付期間のみの販売でした');openProduct(p)});
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.p);if(!isAvailable(p))return toast(`「${p.name}」は${(PERIODS.find(x=>x.id===p.onlyPeriod)||{}).name||'特定の受付期間'}のみの販売でした`);openProduct(p)});
 }
 function openProduct(p){
   const st={design:p.designs[0],color:null,size:null,qty:1};
@@ -1232,7 +1188,7 @@ function staffCart(){
     if(!/^\d{14,16}$/.test(no)||!$('#cExp').value||!$('#cCvc').value)return toast('カード情報を入力してください（デモ用テストカードを使えます）');
     const btn=$('#payBtn');btn.disabled=true;btn.textContent='決済処理中…';
     setTimeout(()=>{
-      const order={id:'o'+Date.now(),no:'A'+(++S.seq),uid:S.staff.uid,deptId:d?d.id:null,staffName:S.staff.name,email:S.staff.email,pickType:S.staff.type,pickOrg:S.staff.org,pickUnit:S.staff.unit,items:S.cart.map(i=>({...i})),total:sub,paidAt:TODAY.toISOString(),last4:no.slice(-4),status:d?'paid':'pending',...(d?{}:home.data)};
+      const order={id:'o'+Date.now(),no:'A'+(++S.seq),uid:S.staff.uid,deptId:d?d.id:null,staffName:S.staff.name,email:S.staff.email,pickType:S.staff.type,pickOrg:S.staff.org,pickUnit:S.staff.unit,items:S.cart.map(i=>({...i})),total:sub,paidAt:TODAY.toISOString(),last4:no.slice(-4),status:d?'paid':'pending',season:SEASON.id,...(d?{}:home.data)};
       S.orders.push(order);S.cart=[];S.lastOrder=order.id;save();go('done');
     },900);
   };
@@ -1375,7 +1331,7 @@ function showReceipt(o){
     <h1 style="text-align:center;letter-spacing:.4em">領収書</h1>
     <p style="font-size:18px;border-bottom:1px solid #333;padding-bottom:4px">${esc(o.staffName)} 様</p>
     <p style="font-size:26px;font-weight:800;text-align:center;background:#faf3e8;padding:8px">${yen(o.total)}（税込）</p>
-    <p>但し 2026 チーバくん WARM BIZ 商品代として<br>受付番号 ${o.no}／${fmtDT(o.paidAt)} クレジットカード決済（末尾 ${o.last4}）</p>
+    <p>但し ${esc(CONFIG.title)} 商品代として<br>受付番号 ${o.no}／${fmtDT(o.paidAt)} クレジットカード決済（末尾 ${o.last4}）</p>
     <table>${o.items.map(i=>`<tr><td>${P(i.pid).name}（${esc(i.design)}・${esc(i.color)}・${i.size}）</td><td class="num">${i.qty}点</td><td class="num">${yen(i.unit*i.qty)}</td></tr>`).join('')}</table>
     <p class="muted">うち消費税（10%）${yen(Math.floor(o.total/11))}</p>
     <p style="text-align:right">株式会社イシワタ<br><span class="muted">（デモ表示：本番では登録番号等を記載）</span></p>
@@ -1415,7 +1371,7 @@ function renderLead(){
   const link=`https://order.example.jp/join/${d.code}`;
   const pct=Math.min(100,Math.round(t.goods/FREE_SHIP*100));
   const pend=S.orders.filter(o=>o.status==='pending'&&o.pickOrg===d.org&&(d.name===WHOLE||!o.pickUnit||o.pickUnit===d.name));
-  const remind=`【チーバくん WARM BIZ】部署コードのお知らせ\n${deptLabel(d)} の部署コードは「${d.code}」です。\n仮注文の方は、アプリの注文履歴からこのコードを入力してください。入力するまで正式注文になりません。\n締切：${fmtD(d.deadline)}　幹事：${d.lead}`;
+  const remind=`【${CONFIG.shortName}】部署コードのお知らせ\n${deptLabel(d)} の部署コードは「${d.code}」です。\n仮注文の方は、アプリの注文履歴からこのコードを入力してください。入力するまで正式注文になりません。\n締切：${fmtD(d.deadline)}　幹事：${d.lead}`;
   $('#app').innerHTML=`
     <div class="row"><h1 style="margin:0">${esc(deptLabel(d))}</h1><span class="tag ${cls}">${st}</span><div class="spacer"></div>
       <select id="leadSel" class="btn ghost sm lead-sel">${S.depts.map(x=>`<option value="${x.id}" ${x.id===d.id?'selected':''}>幹事を切り替え：${esc(deptLabel(x))}</option>`).join('')}</select></div>
@@ -1459,8 +1415,8 @@ function renderLead(){
     body.innerHTML=`<div class="grid cols2"><div class="card"><h3>職員への案内</h3>
       <div class="field"><label>参加リンク</label><div class="row"><input value="${link}" readonly style="flex:1;padding:10px;border:1.5px solid var(--line);border-radius:10px"><button class="btn sm" id="copyLink">コピー</button></div></div>
       <div class="field"><label>部署コード</label><div style="font-size:28px;font-weight:800;letter-spacing:.1em">${esc(d.code)}</div></div>
-      <div class="field"><label>庁内メール・掲示用の文面</label><textarea id="msg" style="width:100%;height:150px;padding:10px;border:1.5px solid var(--line);border-radius:10px;font-size:13px">【チーバくん WARM BIZ 注文のご案内】
-フリース・ポロシャツ等のチーバくんウェアを課でまとめて注文します。
+      <div class="field"><label>庁内メール・掲示用の文面</label><textarea id="msg" style="width:100%;height:150px;padding:10px;border:1.5px solid var(--line);border-radius:10px;font-size:13px">【${esc(CONFIG.shortName)} 注文のご案内】
+${esc(CONFIG.mailItems)}を課でまとめて注文します。
 希望者は下記リンクから各自で注文・カード決済してください（集金はありません）。
 ${link}
 部署コード：${d.code}
@@ -1468,7 +1424,7 @@ ${link}
 商品は課にまとめて届きます。　幹事：${d.lead}</textarea></div>
       <button class="btn ghost sm" id="copyMsg">文面をコピー</button></div>
       <div class="card"><h3>締切日の設定</h3>
-      <div class="field"><label>部署の締切日（イシワタ受付 ${fmtD(currentPeriod().to)} まで）</label><input type="date" id="dl" value="${d.deadline}" min="2026-12-20" max="${currentPeriod().to}" ${d.status!=='open'?'disabled':''}></div>
+      <div class="field"><label>部署の締切日（イシワタ受付 ${fmtD(currentPeriod().to)} まで）</label><input type="date" id="dl" value="${d.deadline}" min="${TODAY.toISOString().slice(0,10)}" max="${currentPeriod().to}" ${d.status!=='open'?'disabled':''}></div>
       <button class="btn sm" id="saveDl" ${d.status!=='open'?'disabled':''}>保存</button>
       <p class="muted">締切の前日に、未注文の方へのリマインドと幹事さんへの確定依頼を自動でお送りします（本番想定）。</p>
       <h3 style="margin-top:16px">お届け先</h3><p style="font-size:14px">〒${esc(d.zip)} ${esc(d.addr)}<br>${esc(d.org)} ${esc(d.name)}　${esc(d.lead)} 様<br>TEL ${esc(d.tel)}</p></div></div>`;
@@ -1503,7 +1459,7 @@ function showSheet(d){
   const root=$('#modalRoot');
   root.innerHTML=`<div class="overlay"><div class="modal printable sheet" style="max-width:900px">
     <button class="close noprint" id="mClose">×</button>
-    <div class="hd"><div><b style="font-size:18px">2026 チーバくん WARMBIZ ご発注書</b><div class="muted">アプリ自動作成 ${d.orderNo?`／発注番号 ${d.orderNo}`:'（未確定・プレビュー）'}</div></div><div style="text-align:right"><b>株式会社イシワタ 御中</b><div class="muted">FAX送信不要（アプリから送信）</div></div></div>
+    <div class="hd"><div><b style="font-size:18px">${esc(CONFIG.title)} ご発注書</b><div class="muted">アプリ自動作成 ${d.orderNo?`／発注番号 ${d.orderNo}`:'（未確定・プレビュー）'}</div></div><div style="text-align:right"><b>株式会社イシワタ 御中</b><div class="muted">FAX送信不要（アプリから送信）</div></div></div>
     <table style="margin-bottom:10px"><tr><th>勤務先・所属部署</th><td>${esc(d.org)} ${esc(d.name)}</td><th>お名前</th><td>${esc(d.lead)} 様（幹事）</td></tr>
       <tr><th>ご住所</th><td>〒${esc(d.zip)} ${esc(d.addr)}</td><th>TEL</th><td>${esc(d.tel)}</td></tr></table>
     ${matrixHTML(t.os)}
