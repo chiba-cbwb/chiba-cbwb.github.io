@@ -647,26 +647,39 @@ function shColors(rows){
     m[n]=c});
   return m;
 }
-async function loadSheets(){
-  if(SEASON.colorSheet){
-    try{Object.assign(COLORS,shColors(shParse(await shFetch(SEASON.colorSheet))))}
-    catch(e){SHEET.warn.push('色の表を読み込めませんでした（'+e.message+'）。season.js の色を使っています')}
+// productSheet・colorSheet は1つでも、['Googleの URL','予備の CSV'] のように複数でも書けます（前から順に読めた方を使う）
+const shName=u=>/^https?:/.test(u)?'Googleスプレッドシート':u.split('/').pop();
+async function shFirst(srcs,label){
+  const errs=[];
+  for(const u of [].concat(srcs||[])){
+    try{const rows=shParse(await shFetch(u)); return {rows,src:u,errs}}
+    catch(e){errs.push(shName(u)+'：'+e.message)}
   }
-  if(SEASON.productSheet){
+  if(errs.length) SHEET.warn.push(label+'を読み込めませんでした（'+errs.join('／')+'）');
+  return null;
+}
+async function loadSheets(){
+  const [c,p]=await Promise.all([shFirst(SEASON.colorSheet,'色の表'),shFirst(SEASON.productSheet,'商品表')]);   // 2つの表を同時に読む
+  if(c){
+    if(c.errs.length) SHEET.warn.push('Googleスプレッドシートの色の表が読めないため、予備の '+shName(c.src)+' を使っています（'+c.errs.join('／')+'）');
+    try{Object.assign(COLORS,shColors(c.rows))}catch(e){SHEET.warn.push('色の表：'+e.message+'。season.js の色を使っています')}
+  }
+  if(p){
+    if(p.errs.length) SHEET.warn.push('Googleスプレッドシートの商品表が読めないため、予備の '+shName(p.src)+' を使っています（'+p.errs.join('／')+'）');
     try{
-      const list=shProducts(shParse(await shFetch(SEASON.productSheet)));
+      const list=shProducts(p.rows);
       if(!list.length) throw new Error('表示できる商品が1つもありません');
       PRODUCTS.length=0; PRODUCTS.push(...list);
-      list.forEach(p=>CONFIG.products[p.id]={main:IMG(p.images.main),photos:p.images.photos.map(IMG)});
-      SHEET.src=SEASON.productSheet;
-    }catch(e){SHEET.warn.push('商品表を読み込めませんでした（'+e.message+'）。season.js の商品を表示しています')}
-  }
+      list.forEach(x=>CONFIG.products[x.id]={main:IMG(x.images.main),photos:x.images.photos.map(IMG)});
+      SHEET.src=p.src;
+    }catch(e){SHEET.warn.push('商品表：'+e.message+'。season.js の商品を表示しています')}
+  }else if(SEASON.productSheet) SHEET.warn.push('season.js の商品を表示しています');
   const miss=[...new Set(PRODUCTS.flatMap(p=>p.colors).filter(c=>!COLORS[c]))];
   if(miss.length) SHEET.warn.push('色の表に無い色があります：'+miss.join('、')+'（灰色で表示します。色の表に色コードを追加してください）');
 }
 function sheetBoxHTML(){
   const src=!SHEET.src?'season.js（シーズン設定ファイル）':(/^https?:/.test(SHEET.src)?'Googleスプレッドシート':SHEET.src.split('/').pop());
-  return `<div class="card sheet-box"><div><b>商品データ：</b>${esc(src)} から ${PRODUCTS.length}商品を掲載${SHEET.hidden?`（非表示 ${SHEET.hidden}商品）`:''}
+  return `<div class="card sheet-box"><div><b>商品データ：</b>${esc(src)} から ${PRODUCTS.length}商品を掲載${SHEET.hidden?`（非表示 ${SHEET.hidden}商品）`:''}${SEASON.sheetEditUrl?` <a href="${esc(SEASON.sheetEditUrl)}" target="_blank" rel="noopener">表を開いて編集する</a>`:''}
     ${SHEET.warn.length?'':' <span class="tag ok">表の入力に問題はありません</span>'}</div>
     ${SHEET.warn.length?`<div class="sheet-warn"><b>⚠ 表の確認が必要です（${SHEET.warn.length}件）</b><ul>${SHEET.warn.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`:''}</div>`;
 }
