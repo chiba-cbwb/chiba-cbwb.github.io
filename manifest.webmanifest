@@ -1,0 +1,17 @@
+{
+  "name": "2026 チーバくん WARM BIZ 注文アプリ",
+  "short_name": "CBWB注文",
+  "description": "チーバくんウェアを一人ずつ注文・カード決済し、部署にまとめてお届けする注文アプリ",
+  "lang": "ja",
+  "start_url": "./?source=homescreen",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6ecdc",
+  "theme_color": "#7a4a26",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

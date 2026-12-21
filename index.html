@@ -2,7 +2,16 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- ホーム画面に追加（PWA）：アイコンは icons/ フォルダの画像を差し替えるだけで変わります -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7a4a26">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CBWB注文">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>2026 チーバくん WARM BIZ 注文アプリ（デモ）</title>
 <meta name="claude:search" content="職場で着るウェアのカタログ注文デモアプリ。トップページで部署コードを入力して参加するか、コードなしで先に仮注文して後からコードを入力でき、所属の種類・勤務先・部署（部署なしの会社・団体全体も可）はプルダウンで選ぶ。商品のデザイン・色・サイズを選び、個人ごとに模擬クレジット決済し、部署単位で集計・発注確定できる。幹事用の集計表（発注書形式）と受注側の管理画面もある。通販・オーダーシステム・受注管理のプロトタイプ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -97,6 +106,21 @@ main:has(.top-hero){max-width:none;padding:0}
 .top-hero::before{top:14px;left:46%}.top-hero::after{bottom:24px;right:38%;background:#d8322f;opacity:.35;width:50px;height:50px;transform:rotate(-30deg)}
 .top-in{max-width:1180px;margin:0 auto;display:grid;gap:26px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start;position:relative;z-index:1}
 @media(max-width:860px){.top-in{grid-template-columns:minmax(0,1fr)}}
+/* ===== ホーム画面に追加の案内 ===== */
+.a2hs{background:#f6ecdc;padding:12px 16px 0}
+.a2hs-in{position:relative;max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:12px 44px 12px 12px;box-shadow:0 4px 14px rgba(107,68,35,.08)}
+.a2hs-ic{width:52px;height:52px;border-radius:12px;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.a2hs-t{flex:1;min-width:0;line-height:1.45}.a2hs-t b{display:block;font-size:15px}.a2hs-t span{font-size:12.5px;color:var(--sub)}
+.a2hs-btn{white-space:nowrap}
+.a2hs-x{position:absolute;top:4px;right:4px;width:36px;height:36px;border:none;background:none;font-size:20px;color:var(--sub);border-radius:50%}
+.a2hs-steps{padding-left:1.4em;line-height:1.7}.a2hs-steps li{margin:6px 0}
+.ic-inline{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:#1a73e8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:600px){
+  .a2hs{padding:10px 10px 0}
+  .a2hs-in{flex-wrap:wrap;padding:12px 40px 12px 12px}
+  .a2hs-ic{width:46px;height:46px}
+  .a2hs-btn{width:100%;min-height:46px}
+}
 /* ===== トップ：着用イメージ写真 ===== */
 .wear-hero{background:#f6ecdc;padding:22px 16px 4px}
 .wh{position:relative;max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);grid-template-areas:"copy photo" "copy wear";align-items:stretch;background:#fffaf2;border-radius:26px;overflow:hidden;box-shadow:0 16px 40px rgba(107,68,35,.2)}
@@ -674,6 +698,50 @@ function photosHTML(p){
   return ph.length?`<div class="photos">${ph.map(src=>`<img src="${esc(src)}" alt="着用イメージ" onerror="this.remove()">`).join('')}</div>`:'';
 }
 
+/* ================= ホーム画面に追加（PWA） ================= */
+let a2hsPrompt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();a2hsPrompt=e;const b=$('#a2hsBtn');if(b)b.textContent='アプリをインストール'});
+addEventListener('appinstalled',()=>{a2hsPrompt=null;try{localStorage.setItem('cbwb-a2hs-hide','1')}catch(e){};$('#a2hs')?.remove();toast('ホーム画面に追加しました')});
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(!/Android/.test(navigator.userAgent)&&navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAndroid=()=>/Android/.test(navigator.userAgent);
+function a2hsHTML(){
+  let hidden=false;try{hidden=localStorage.getItem('cbwb-a2hs-hide')==='1'}catch(e){}
+  if(isStandalone()||hidden)return '';
+  return `<section class="a2hs" id="a2hs"><div class="a2hs-in">
+    <img class="a2hs-ic" src="icons/apple-touch-icon.png" alt="" onerror="this.style.visibility='hidden'">
+    <div class="a2hs-t"><b>ホーム画面に追加できます</b><span>アプリのように、ホーム画面のアイコンからすぐ開けます。インストール費用はかかりません。</span></div>
+    <button class="btn red a2hs-btn" id="a2hsBtn">${a2hsPrompt?'アプリをインストール':'ホーム画面に追加'}</button>
+    <button class="a2hs-x" id="a2hsX" aria-label="閉じる">×</button></div></section>`;
+}
+function bindA2hs(){
+  const b=$('#a2hsBtn');if(!b)return;
+  $('#a2hsX').onclick=()=>{try{localStorage.setItem('cbwb-a2hs-hide','1')}catch(e){};$('#a2hs').remove()};
+  b.onclick=async()=>{
+    if(a2hsPrompt){a2hsPrompt.prompt();const r=await a2hsPrompt.userChoice.catch(()=>({}));a2hsPrompt=null;if(r.outcome==='accepted')$('#a2hs')?.remove();return}
+    showA2hsGuide();
+  };
+}
+function showA2hsGuide(){
+  const ios=isIOS(),and=isAndroid(),inApp=/Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent),notSafari=ios&&/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+  const share='<svg class="ic-inline" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
+  const steps=inApp?['右上（または右下）のメニューを開く','「ブラウザで開く」（iPhone は Safari、Android は Chrome）を選ぶ','開いた画面で、もう一度「ホーム画面に追加」を押す']
+    :ios?[`画面下（iPad は右上）の 共有ボタン ${share} を押す`,'メニューを下にスクロールして「ホーム画面に追加」を選ぶ','右上の「追加」を押す']
+    :and?['右上の「︙」メニューを押す','「ホーム画面に追加」または「アプリをインストール」を選ぶ','「インストール」（または「追加」）を押す']
+    :['このページをスマホで開いてください（下のURL）','PCの Chrome・Edge では、アドレスバー右端のインストールのマークからも追加できます'];
+  const root=$('#modalRoot');
+  root.innerHTML=`<div class="overlay"><div class="modal" style="max-width:440px">
+    <button class="close" id="mClose">×</button>
+    <h2 style="margin-top:0">ホーム画面に追加する方法</h2>
+    <p class="muted" style="margin-top:0">${inApp?'LINE などアプリ内のブラウザでは追加できません。':ios?(notSafari?'iPhone の Chrome でも同じ手順で追加できます（iOS 16.4 以降）。':'iPhone・iPad の Safari の場合'):and?'Android の Chrome の場合':'スマホでの追加をおすすめします'}</p>
+    <ol class="a2hs-steps">${steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+    ${!ios&&!and?`<div class="note" style="word-break:break-all">${esc(location.origin+location.pathname)}</div>`:''}
+    <p class="muted">ホーム画面のアイコンから開くと、ブラウザの枠がない全画面で表示されます。</p>
+    <button class="btn block" id="mOk">わかりました</button></div></div>`;
+  $('#mClose').onclick=$('#mOk').onclick=()=>root.innerHTML='';
+}
+
 /* ================= ヘッダー ================= */
 // 取り消し済みを除いた、自分の注文の件数（注文済みならヘッダーのボタン色が変わる）
 const myOrderCount=()=>S.staff?S.orders.filter(o=>o.uid===S.staff.uid&&o.status!=='cancelled').length:0;
@@ -793,6 +861,7 @@ function renderTop(){
       <figcaption>${esc(CONFIG.topImageNote)}</figcaption>
     </figure>
   </section>
+  ${a2hsHTML()}
   <section class="top-hero">
     <div class="top-in">
       <div class="top-copy">
@@ -855,6 +924,7 @@ function renderTop(){
     <div class="muted">※県庁以外の団体名・部署名は、デモ用の架空のサンプルです。</div>
   </footer>`;
 
+  bindA2hs();
   const ts=$('#toStartTop');if(ts)ts.onclick=e=>{e.preventDefault();$('#start').scrollIntoView({behavior:'smooth'})};
   document.querySelectorAll('[data-lu]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.lu);if(!isAvailable(p))return toast('チャリティー商品は第1回受付期間のみの販売でした');openProduct(p)});
   document.querySelectorAll('[data-go2]').forEach(b=>b.onclick=()=>go(b.dataset.go2));
