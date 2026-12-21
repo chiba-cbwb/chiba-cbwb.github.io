@@ -1105,7 +1105,7 @@ function staffMine(){
       ${od?`<div class="muted">お届け：${esc(deptLabel(od))}${o.linkedAt?`（${fmtD(o.linkedAt)} に部署コードで正式注文）`:''}</div>`:o.homeAddr?`<div class="muted">コードがない場合のお届け先：〒${esc(o.homeZip)} ${esc(o.homeAddr)}</div>`:''}
       ${ed?`<div class="muted edit-hint">締切 ${fmtD(dl)} までは、商品の追加や一部の取り消しができます。</div>`:''}
       <ul class="oitems">${o.items.map((i,k)=>`<li><span class="oi-t">${P(i.pid).name}／${esc(i.design)}／${esc(i.color)}／${i.size} × ${i.qty}<small>${yen(i.unit*i.qty)}</small></span>
-        ${ed&&many?`<span class="oi-b">${i.qty>1?`<button class="btn ghost sm" data-rq="${o.id}:${k}">1点減らす</button>`:''}<button class="btn ghost sm" data-ri="${o.id}:${k}">この商品を取り消す</button></span>`:''}</li>`).join('')}
+        ${ed&&many?`<span class="oi-b"><button class="btn ghost sm" data-rq="${o.id}:${k}">商品を取り消す（1点単位）</button></span>`:''}</li>`).join('')}
         ${(o.removed||[]).map(i=>`<li class="oi-x"><span class="oi-t">${P(i.pid).name}／${esc(i.color)}／${i.size} × ${i.qty}<small>${fmtD(i.removedAt)} 取り消し</small></span></li>`).join('')}</ul>
       ${ed?`<button class="btn block" data-add="${o.id}" style="margin-top:8px">＋ 商品の追加</button>`:''}
       <div class="row acts" style="margin-top:8px">${o.status==='paid'?`<button class="btn ghost sm" data-rc="${o.id}">領収書を表示</button>`:''}
@@ -1127,10 +1127,8 @@ function staffMine(){
     if(before<FREE_SHIP||after>=FREE_SHIP)return '';
     return `この取り消しで、ご注文の合計が ${yen(before)} → ${yen(after)} になり、送料無料（${yen(FREE_SHIP)} 以上）の対象外になります。部署コードを入力しないまま締切日を迎え、個人でのご注文になった場合は、送料 ${yen(SHIP)} がかかります。`;
   };
-  document.querySelectorAll('[data-ri]').forEach(b=>b.onclick=()=>{const [o,k]=findO(b.dataset.ri),it=o.items[k];
-    ask(`「${P(it.pid).name}（${it.color}・${it.size}）× ${it.qty}」を取り消します。${yen(it.unit*it.qty)} の${o.status==='paid'?'お支払い':'仮押さえ'}を取り消します。よろしいですか？`,()=>{removeQty(o,k,it.qty);toast(`取り消しました。合計 ${yen(o.total)}`);render()},shipWarn(o,it.unit*it.qty))});
   document.querySelectorAll('[data-rq]').forEach(b=>b.onclick=()=>{const [o,k]=findO(b.dataset.rq),it=o.items[k];
-    ask(`「${P(it.pid).name}（${it.color}・${it.size}）」を1点減らします（${it.qty} → ${it.qty-1}点、${yen(it.unit)} を取り消し）。よろしいですか？`,()=>{removeQty(o,k,1);toast(`1点減らしました。合計 ${yen(o.total)}`);render()},shipWarn(o,it.unit))});
+    ask(`「${P(it.pid).name}（${it.color}・${it.size}）」を1点取り消します（${it.qty}点 → ${it.qty-1}点${it.qty===1?'、この商品はなくなります':''}）。${yen(it.unit)} の${o.status==='paid'?'お支払い':'仮押さえ'}を取り消します。よろしいですか？`,()=>{removeQty(o,k,1);toast(`1点取り消しました。合計 ${yen(o.total)}`);render()},shipWarn(o,it.unit))});
   document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const o=S.orders.find(x=>x.id===b.dataset.add);S.addTo=o.id;save();toast(`受付番号 ${o.no} に追加する商品を選んでください`);go('catalog')});
   document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{const o=S.orders.find(o=>o.id===b.dataset.cx);ask('この注文をすべて取り消し、カードの与信を解除します。よろしいですか？',()=>{o.status='cancelled';if(S.addTo===o.id)S.addTo=null;save();toast('注文を取り消しました（与信解除）');render()},o.status==='paid'?shipWarn(o,o.total,true):'')});
   document.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>showReceipt(S.orders.find(o=>o.id===b.dataset.rc)));
