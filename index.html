@@ -789,7 +789,7 @@ function renderHeader(){
   // トップページでは、タイトルの下に「期間限定・数量限定」のマークとキャッチコピーを大きく出す
   const onTop=S.role==='staff'&&(!S.staff||view==='top');
   document.body.classList.toggle('is-top',onTop);
-  h.innerHTML=`<div class="logo"><img class="logo-ic" src="icons/apple-touch-icon.png" alt="" onerror="this.remove()"><span class="logo-t"><span class="lt-main">${esc(CONFIG.title)}</span><small>${S.role==='admin'?'受注管理画面':S.role==='lead'?'部署まとめ画面':'みんなで注文・支払いは一人ずつ'}</small></span></div><nav>${nav}</nav>
+  h.innerHTML=`<div class="logo"><img class="logo-ic" src="icons/apple-touch-icon.png" alt="" onerror="this.remove()"><span class="logo-t"><span class="lt-main">${esc(CONFIG.title)}</span><small>${S.role==='admin'?'受注管理画面':S.role==='lead'?'部署まとめ画面':'みんなでまとめて注文！支払いは個別に決済。'}</small></span></div><nav>${nav}</nav>
     ${onTop?`<div class="hdr-tag">${(CONFIG.badges||[]).map(b=>`<span class="hdr-badge">${esc(b)}</span>`).join('')}<span class="hdr-catch">${esc(CONFIG.catch)}</span></div>`:''}`;
   h.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   // スマホ用：画面下のタブバー（職員がログイン後）
