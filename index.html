@@ -171,6 +171,16 @@ select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visi
 .seg button.on .seg-l{color:var(--accent)}
 .nocode-note ul{margin:8px 0 0;padding-left:1.2em}
 .nocode-note li{margin-top:6px}
+.oitems{list-style:none;margin:8px 0 0;padding:0}
+.oitems li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 0;border-top:1px dashed var(--line);font-size:14px}
+.oitems .oi-t{flex:1;min-width:0}
+.oitems .oi-t small{display:block;color:var(--sub);font-size:12px}
+.oitems .oi-b{display:flex;gap:6px}
+.oitems .oi-x{color:var(--sub);text-decoration:line-through}
+.oitems .oi-x small{text-decoration:none}
+.edit-hint{margin-top:4px;color:var(--accent)!important}
+.addbar{margin-bottom:12px}
+@media(max-width:600px){.oitems .oi-b{width:100%}.oitems .oi-b .btn{flex:1}}
 .codebox{background:#fff8ec;border:2px dashed var(--accent2);border-radius:12px;padding:10px 12px}
 .codebox label{display:block;font-weight:800;font-size:13px;margin-bottom:6px}
 .codebox input{flex:1;min-width:0;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
@@ -924,10 +934,19 @@ function deptBanner(){
     <div class="bar"><i style="width:${pct}%"></i></div>
   </div>`;
 }
-function bindLeave(){bindCodeBox();const l=$('#leave');if(l)l.onclick=e=>{e.preventDefault();S.staff=null;S.cart=[];save();view='top';render()}}
+function bindLeave(){bindCodeBox();const l=$('#leave');if(l)l.onclick=e=>{e.preventDefault();S.staff=null;S.cart=[];S.addTo=null;save();view='top';render()}
+  const ab=$('#addStop');if(ab)ab.onclick=e=>{e.preventDefault();S.addTo=null;save();toast('商品の追加をやめました');render()}}
+/* ---------- 注文の変更（締切前の追加・一部取り消し） ---------- */
+const orderSum=o=>o.items.reduce((s,i)=>s+i.unit*i.qty,0);
+function canEdit(o){const od=o.deptId?dept(o.deptId):null;return o.status==='pending'||(o.status==='paid'&&od&&od.status==='open')}
+function addTarget(){const o=S.addTo&&S.orders.find(x=>x.id===S.addTo&&x.uid===S.staff?.uid);return o&&canEdit(o)?o:null}
+function addBarHTML(){
+  const o=addTarget();if(!o||view==='mine')return '';
+  return `<div class="note blue addbar"><b>受付番号 ${o.no} に商品を追加しています</b><br>追加したい商品をカートに入れ、カートの画面で「追加する」を押してください。　<a href="#" id="addStop">追加をやめる</a></div>`;
+}
 function staffCatalog(){
   const cp=currentPeriod();
-  $('#app').innerHTML=`<div class="hero"><img src="${esc(CONFIG.heroImage)}" alt="" onerror="this.remove()"><div class="hero-text"><div class="hero-title">${esc(CONFIG.title)}</div><div class="hero-sub">${esc(CONFIG.subtitle)}</div><div class="hero-catch">${esc(CONFIG.catch)}</div></div></div>`+deptBanner()+`
+  $('#app').innerHTML=`<div class="hero"><img src="${esc(CONFIG.heroImage)}" alt="" onerror="this.remove()"><div class="hero-text"><div class="hero-title">${esc(CONFIG.title)}</div><div class="hero-sub">${esc(CONFIG.subtitle)}</div><div class="hero-catch">${esc(CONFIG.catch)}</div></div></div>`+deptBanner()+addBarHTML()+`
     <div class="period">${PERIODS.map(p=>`<div class="p ${p.id===cp.id?'now':TODAY>new Date(p.to)?'done':''}"><b>${p.name}${p.id===cp.id?' <span class="tag red">受付中</span>':''}</b>${fmtD(p.from)}〜${fmtD(p.to)}　納品 ${fmtD(p.deliver)} まで</div>`).join('')}</div>
     <h2>アイテムを選ぶ</h2>
     <div class="grid products">${PRODUCTS.map(p=>{const ok=isAvailable(p);return `
@@ -987,8 +1006,8 @@ function staffCart(){
   const d=myDept(),t=d?deptTotals(d.id):{goods:0,people:0};
   const sub=S.cart.reduce((s,i)=>s+i.unit*i.qty,0);
   const after=t.goods+sub;
-  if(!S.cart.length){$('#app').innerHTML=deptBanner()+`<div class="card empty">カートは空です<br><br><button class="btn" data-go2="catalog">カタログを見る</button></div>`;bindLeave();$('[data-go2]').onclick=()=>go('catalog');return}
-  $('#app').innerHTML=deptBanner()+`
+  if(!S.cart.length){$('#app').innerHTML=deptBanner()+addBarHTML()+`<div class="card empty">カートは空です<br><br><button class="btn" data-go2="catalog">カタログを見る</button></div>`;bindLeave();$('[data-go2]').onclick=()=>go('catalog');return}
+  $('#app').innerHTML=deptBanner()+addBarHTML()+`
     <div class="steps"><span class="done">1 商品を選ぶ</span><span class="on">2 確認・お支払い</span><span>3 完了</span></div>
     <div class="grid cols2">
       <div class="card"><h3>ご注文内容</h3>
@@ -1005,7 +1024,7 @@ function staffCart(){
           <input id="pAddr" placeholder="住所・建物名（例：千葉市中央区市場町1-1）" autocomplete="street-address"></div>
         <div class="note"><span class="tag red">仮注文</span> 部署コードが未入力のため、この注文は<b>仮注文</b>として受け付けます。コードを入力しないまま締切日を迎えると、<b>個人でのご注文</b>として注文時のカードで決済し、上のお届け先へ<b>個別に発送</b>します（個人宛ての送料 ${yen(SHIP)}、${yen(FREE_SHIP)} 以上は無料）。</div>`}
       </div>
-      <div class="card"><h3>クレジットカードでお支払い</h3>
+      <div class="card" id="payCard"><h3>クレジットカードでお支払い</h3>
         <div class="cardform">
           <div class="field"><label>カード番号</label><input id="cNo" inputmode="numeric" placeholder="4242 4242 4242 4242"></div>
           <div class="row"><div class="field" style="flex:1"><label>有効期限</label><input id="cExp" placeholder="MM/YY"></div><div class="field" style="flex:1"><label>セキュリティコード</label><input id="cCvc" placeholder="123"></div></div>
@@ -1019,6 +1038,24 @@ function staffCart(){
     </div>`;
   bindLeave();
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.cart.splice(+b.dataset.del,1);save();render()});
+  const addO=addTarget();
+  if(addO){
+    // 既存の注文に商品を追加するモード：カード入力は不要（注文時のカードを使う）
+    $('#pZip')?.closest('.field')?.remove();
+    $('#payCard').innerHTML=`<h3>受付番号 ${addO.no} に追加</h3>
+      <div class="note blue" style="margin-top:0">ご注文時のカード（末尾 <b>${addO.last4}</b>）で、追加分 <b>${yen(sub)}</b> を${addO.status==='paid'?'お支払い':'仮押さえ'}します。カード情報の再入力は不要です。</div>
+      <div class="row" style="margin:8px 0"><span>追加前の合計</span><div class="spacer"></div><span>${yen(addO.total)}</span></div>
+      <div class="row" style="margin:8px 0"><span>追加後の合計</span><div class="spacer"></div><b style="font-size:20px">${yen(addO.total+sub)}</b></div>
+      <label class="row" style="font-size:13px;gap:6px"><input type="checkbox" id="agree"> 受注生産のため、部署の締切後は返品・交換・サイズ変更ができないことを確認しました</label>
+      <button class="btn red block" id="payBtn" style="margin-top:12px">${yen(sub)} を受付番号 ${addO.no} に追加する</button>`;
+    $('#payBtn').onclick=()=>{
+      if(!$('#agree').checked)return toast('確認事項にチェックしてください');
+      S.cart.forEach(c=>{const ex=addO.items.find(i=>i.pid===c.pid&&i.design===c.design&&i.color===c.color&&i.size===c.size);if(ex)ex.qty+=c.qty;else addO.items.push({...c})});
+      addO.total=orderSum(addO);addO.addedAt=TODAY.toISOString();
+      S.cart=[];S.addTo=null;save();toast(`受付番号 ${addO.no} に商品を追加しました`);go('mine');
+    };
+    return;
+  }
   $('#testCard').onclick=()=>{$('#cNo').value='4242 4242 4242 4242';$('#cExp').value='12/29';$('#cCvc').value='123';$('#cName').value='DEMO USER'};
   $('#payBtn').onclick=()=>{
     const no=$('#cNo').value.replace(/\s/g,'');
@@ -1058,17 +1095,29 @@ function staffDone(){
 }
 function staffMine(){
   const mine=S.orders.filter(o=>o.uid===S.staff.uid);
-  $('#app').innerHTML=deptBanner()+`<h2>注文履歴</h2>`+(mine.length?mine.map(o=>{
+  $('#app').innerHTML=deptBanner()+addBarHTML()+`<h2>注文履歴</h2>`+(mine.length?mine.map(o=>{
     const od=o.deptId?dept(o.deptId):null;
     const [st,cls]=o.status==='cancelled'?['取り消し済','gray']:o.status==='pending'?['仮注文（部署コード未入力）','red']:STATUS[od.status];
-    const canCancel=o.status==='pending'||(o.status==='paid'&&od.status==='open');
-    return `<div class="card" style="margin-bottom:10px"><div class="row"><b>受付番号 ${o.no}</b><span class="tag ${cls}">${st}</span><span class="muted">${fmtDT(o.paidAt)}・カード末尾 ${o.last4}</span><div class="spacer"></div><b>${yen(o.total)}</b></div>
-      ${od?`<div class="muted">お届け：${esc(deptLabel(od))}${o.linkedAt?`（${fmtD(o.linkedAt)} に部署コードで正式注文）`:''}</div>`:''}
-      ${o.items.map(i=>`<div class="muted" style="color:var(--ink)">・${P(i.pid).name}／${esc(i.design)}／${esc(i.color)}／${i.size} × ${i.qty}</div>`).join('')}
-      <div class="row" style="margin-top:8px">${o.status==='paid'?`<button class="btn ghost sm" data-rc="${o.id}">領収書を表示</button>`:''}
-      ${canCancel?`<button class="btn ghost sm" data-cx="${o.id}">注文を取り消す</button>`:''}</div></div>`}).join(''):`<div class="card empty">まだ注文はありません</div>`);
+    const ed=canEdit(o),many=o.items.length>1||o.items[0]?.qty>1;
+    const dl=od?od.deadline:currentPeriod().to;
+    return `<div class="card order-card" style="margin-bottom:10px"><div class="row"><b>受付番号 ${o.no}</b><span class="tag ${cls}">${st}</span><span class="muted">${fmtDT(o.paidAt)}・カード末尾 ${o.last4}</span><div class="spacer"></div><b>${yen(o.total)}</b></div>
+      ${od?`<div class="muted">お届け：${esc(deptLabel(od))}${o.linkedAt?`（${fmtD(o.linkedAt)} に部署コードで正式注文）`:''}</div>`:o.homeAddr?`<div class="muted">コードがない場合のお届け先：〒${esc(o.homeZip)} ${esc(o.homeAddr)}</div>`:''}
+      ${ed?`<div class="muted edit-hint">締切 ${fmtD(dl)} までは、商品の追加や一部の取り消しができます。</div>`:''}
+      <ul class="oitems">${o.items.map((i,k)=>`<li><span class="oi-t">${P(i.pid).name}／${esc(i.design)}／${esc(i.color)}／${i.size} × ${i.qty}<small>${yen(i.unit*i.qty)}</small></span>
+        ${ed&&many?`<span class="oi-b">${i.qty>1?`<button class="btn ghost sm" data-rq="${o.id}:${k}">1点減らす</button>`:''}<button class="btn ghost sm" data-ri="${o.id}:${k}">この商品を取り消す</button></span>`:''}</li>`).join('')}
+        ${(o.removed||[]).map(i=>`<li class="oi-x"><span class="oi-t">${P(i.pid).name}／${esc(i.color)}／${i.size} × ${i.qty}<small>${fmtD(i.removedAt)} 取り消し</small></span></li>`).join('')}</ul>
+      ${ed?`<button class="btn block" data-add="${o.id}" style="margin-top:8px">＋ 商品の追加</button>`:''}
+      <div class="row acts" style="margin-top:8px">${o.status==='paid'?`<button class="btn ghost sm" data-rc="${o.id}">領収書を表示</button>`:''}
+      ${ed?`<button class="btn ghost sm" data-cx="${o.id}">注文をすべて取り消す</button>`:''}</div></div>`}).join(''):`<div class="card empty">まだ注文はありません</div>`);
   bindLeave();
-  document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>ask('この注文を取り消し、カードの与信を解除します。よろしいですか？',()=>{S.orders.find(o=>o.id===b.dataset.cx).status='cancelled';save();toast('注文を取り消しました（与信解除）');render()}));
+  const findO=v=>{const [id,k]=v.split(':');return [S.orders.find(o=>o.id===id),+k]};
+  const removeQty=(o,k,n)=>{const it=o.items[k];(o.removed=o.removed||[]).push({...it,qty:n,removedAt:TODAY.toISOString()});it.qty-=n;if(it.qty<=0)o.items.splice(k,1);o.total=orderSum(o);save()};
+  document.querySelectorAll('[data-ri]').forEach(b=>b.onclick=()=>{const [o,k]=findO(b.dataset.ri),it=o.items[k];
+    ask(`「${P(it.pid).name}（${it.color}・${it.size}）× ${it.qty}」を取り消します。${yen(it.unit*it.qty)} の${o.status==='paid'?'お支払い':'仮押さえ'}を取り消します。よろしいですか？`,()=>{removeQty(o,k,it.qty);toast(`取り消しました。合計 ${yen(o.total)}`);render()})});
+  document.querySelectorAll('[data-rq]').forEach(b=>b.onclick=()=>{const [o,k]=findO(b.dataset.rq),it=o.items[k];
+    ask(`「${P(it.pid).name}（${it.color}・${it.size}）」を1点減らします（${it.qty} → ${it.qty-1}点、${yen(it.unit)} を取り消し）。よろしいですか？`,()=>{removeQty(o,k,1);toast(`1点減らしました。合計 ${yen(o.total)}`);render()})});
+  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const o=S.orders.find(x=>x.id===b.dataset.add);S.addTo=o.id;save();toast(`受付番号 ${o.no} に追加する商品を選んでください`);go('catalog')});
+  document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>ask('この注文をすべて取り消し、カードの与信を解除します。よろしいですか？',()=>{const o=S.orders.find(o=>o.id===b.dataset.cx);o.status='cancelled';if(S.addTo===o.id)S.addTo=null;save();toast('注文を取り消しました（与信解除）');render()}));
   document.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>showReceipt(S.orders.find(o=>o.id===b.dataset.rc)));
 }
 function showReceipt(o){
