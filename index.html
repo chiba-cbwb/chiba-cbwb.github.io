@@ -180,6 +180,7 @@ select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visi
 .oitems .oi-x small{text-decoration:none}
 .edit-hint{margin-top:4px;color:var(--accent)!important}
 .addbar{margin-bottom:12px}
+.ship-warn{margin:0 0 12px;font-size:13px;font-weight:400;line-height:1.6}
 @media(max-width:600px){.oitems .oi-b{width:100%}.oitems .oi-b .btn{flex:1}}
 .codebox{background:#fff8ec;border:2px dashed var(--accent2);border-radius:12px;padding:10px 12px}
 .codebox label{display:block;font-weight:800;font-size:13px;margin-bottom:6px}
@@ -572,9 +573,9 @@ function deptTotals(id){
   return {os,goods,pcs,ship,people,shipShare:people?Math.ceil(ship/people):0};
 }
 function daysLeft(dateStr){return Math.ceil((new Date(dateStr+'T23:59:59+09:00')-TODAY)/86400000)}
-function ask(msg,onYes){
+function ask(msg,onYes,warn){
   const w=document.createElement('div');w.className='overlay';w.style.zIndex=80;
-  w.innerHTML=`<div class="modal" style="max-width:440px"><p style="font-weight:700">${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="btn ghost" data-no>キャンセル</button><button class="btn red" data-yes>はい</button></div></div>`;
+  w.innerHTML=`<div class="modal" style="max-width:440px"><p style="font-weight:700">${esc(msg)}</p>${warn?`<div class="note ship-warn"><b>送料についてのご注意</b><br>${esc(warn)}</div>`:""}<div class="row" style="justify-content:flex-end"><button class="btn ghost" data-no>キャンセル</button><button class="btn red" data-yes>はい</button></div></div>`;
   document.body.appendChild(w);
   w.querySelector('[data-no]').onclick=()=>w.remove();
   w.querySelector('[data-yes]').onclick=()=>{w.remove();onYes()};
@@ -1112,12 +1113,26 @@ function staffMine(){
   bindLeave();
   const findO=v=>{const [id,k]=v.split(':');return [S.orders.find(o=>o.id===id),+k]};
   const removeQty=(o,k,n)=>{const it=o.items[k];(o.removed=o.removed||[]).push({...it,qty:n,removedAt:TODAY.toISOString()});it.qty-=n;if(it.qty<=0)o.items.splice(k,1);o.total=orderSum(o);save()};
+  // 取り消しで送料無料（¥28,000以上）を下回る場合の注意書き
+  const shipWarn=(o,amount,whole)=>{
+    if(o.deptId){
+      const t=deptTotals(o.deptId),before=t.goods,after=before-amount;
+      if(before<FREE_SHIP||after>=FREE_SHIP)return '';
+      const others=t.os.some(x=>x.id!==o.id&&x.staffName===o.staffName);
+      const people=Math.max(1,t.people-(whole&&!others?1:0));
+      return `この取り消しで、部署の合計が ${yen(before)} → ${yen(after)} になり、送料無料（${yen(FREE_SHIP)} 以上）の対象外になります。締切までに部署の合計が ${yen(FREE_SHIP)} に届かない場合、送料 ${yen(SHIP)} を参加者 ${people}人で均等割り（1人あたり約 ${yen(Math.ceil(SHIP/people))}）します。`;
+    }
+    if(whole)return '';
+    const before=o.total,after=before-amount;
+    if(before<FREE_SHIP||after>=FREE_SHIP)return '';
+    return `この取り消しで、ご注文の合計が ${yen(before)} → ${yen(after)} になり、送料無料（${yen(FREE_SHIP)} 以上）の対象外になります。部署コードを入力しないまま締切日を迎え、個人でのご注文になった場合は、送料 ${yen(SHIP)} がかかります。`;
+  };
   document.querySelectorAll('[data-ri]').forEach(b=>b.onclick=()=>{const [o,k]=findO(b.dataset.ri),it=o.items[k];
-    ask(`「${P(it.pid).name}（${it.color}・${it.size}）× ${it.qty}」を取り消します。${yen(it.unit*it.qty)} の${o.status==='paid'?'お支払い':'仮押さえ'}を取り消します。よろしいですか？`,()=>{removeQty(o,k,it.qty);toast(`取り消しました。合計 ${yen(o.total)}`);render()})});
+    ask(`「${P(it.pid).name}（${it.color}・${it.size}）× ${it.qty}」を取り消します。${yen(it.unit*it.qty)} の${o.status==='paid'?'お支払い':'仮押さえ'}を取り消します。よろしいですか？`,()=>{removeQty(o,k,it.qty);toast(`取り消しました。合計 ${yen(o.total)}`);render()},shipWarn(o,it.unit*it.qty))});
   document.querySelectorAll('[data-rq]').forEach(b=>b.onclick=()=>{const [o,k]=findO(b.dataset.rq),it=o.items[k];
-    ask(`「${P(it.pid).name}（${it.color}・${it.size}）」を1点減らします（${it.qty} → ${it.qty-1}点、${yen(it.unit)} を取り消し）。よろしいですか？`,()=>{removeQty(o,k,1);toast(`1点減らしました。合計 ${yen(o.total)}`);render()})});
+    ask(`「${P(it.pid).name}（${it.color}・${it.size}）」を1点減らします（${it.qty} → ${it.qty-1}点、${yen(it.unit)} を取り消し）。よろしいですか？`,()=>{removeQty(o,k,1);toast(`1点減らしました。合計 ${yen(o.total)}`);render()},shipWarn(o,it.unit))});
   document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const o=S.orders.find(x=>x.id===b.dataset.add);S.addTo=o.id;save();toast(`受付番号 ${o.no} に追加する商品を選んでください`);go('catalog')});
-  document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>ask('この注文をすべて取り消し、カードの与信を解除します。よろしいですか？',()=>{const o=S.orders.find(o=>o.id===b.dataset.cx);o.status='cancelled';if(S.addTo===o.id)S.addTo=null;save();toast('注文を取り消しました（与信解除）');render()}));
+  document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{const o=S.orders.find(o=>o.id===b.dataset.cx);ask('この注文をすべて取り消し、カードの与信を解除します。よろしいですか？',()=>{o.status='cancelled';if(S.addTo===o.id)S.addTo=null;save();toast('注文を取り消しました（与信解除）');render()},o.status==='paid'?shipWarn(o,o.total,true):'')});
   document.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>showReceipt(S.orders.find(o=>o.id===b.dataset.rc)));
 }
 function showReceipt(o){
