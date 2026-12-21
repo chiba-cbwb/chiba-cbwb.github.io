@@ -38,9 +38,11 @@ window.SEASON = {
 
   // ---------- 商品の表（スプレッドシート） ----------
   // 商品・色はこの表から読み込みます（表が読めない時は下の products / colors を使います）。
-  // Googleスプレッドシートを使う時は「ウェブに公開」した CSV の URL に書き換えます。
-  productSheet: 'seasons/2026-warmbiz/products.csv',
-  colorSheet:   'seasons/2026-warmbiz/colors.csv',
+  // Googleスプレッドシート「チーバくん注文アプリ 商品表」の「2026商品」「2026色」シートを読み込みます。
+  // Google が読めない時は、うしろに書いた CSV ファイルを予備として使います。
+  productSheet: ['https://docs.google.com/spreadsheets/d/e/2PACX-1vTqZ6nDVFypC9zYhqsTfvBwI0SijPHJB8anUEpJnz4e7aFhijmvQANE-q6r9uH6AMQ1LSMDy5it2Fv4/pub?gid=0&single=true&output=csv', 'seasons/2026-warmbiz/products.csv'],
+  colorSheet:   ['https://docs.google.com/spreadsheets/d/e/2PACX-1vTqZ6nDVFypC9zYhqsTfvBwI0SijPHJB8anUEpJnz4e7aFhijmvQANE-q6r9uH6AMQ1LSMDy5it2Fv4/pub?gid=921869503&single=true&output=csv', 'seasons/2026-warmbiz/colors.csv'],
+  sheetEditUrl: 'https://docs.google.com/spreadsheets/d/1bGD8ETz7iBtnKwEKfmyyXMaAZ7LOjkiA3Nsn6jvUCBs/edit#gid=0',   // 受注管理画面の「表を開いて編集する」リンク
 
   // ---------- 写真 ----------
   imageDir: 'images/',                   // 写真を置くフォルダ
