@@ -107,10 +107,26 @@ h3{font-size:16px;margin:0 0 8px}
 .pic{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
 .pic img{width:100%;height:100%;object-fit:cover}
 .pcard .img .pic svg{width:70%}
+.pcard .img .pic img{object-fit:contain}
 .detail .img{min-height:260px}
 .detail .img .pic img{border-radius:10px;object-fit:contain;max-height:420px}
 .photos{display:flex;gap:6px;margin-top:8px;overflow-x:auto}
 .photos img{height:110px;border-radius:10px;object-fit:cover;flex:none}
+/* 個人お届け先フォーム */
+.home-box{border:2px solid #e6d6bd;border-radius:14px;padding:14px;margin:6px 0 12px;background:#fffdf8}
+.home-h{font-weight:800;font-size:15px;margin-bottom:4px}
+.hf{margin-bottom:10px}
+.hf label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin-bottom:4px}
+.hf input,.hf select{width:100%}
+.req,.opt{font-size:10px;font-weight:800;padding:1px 6px;border-radius:4px;color:#fff;background:#d8322f}
+.opt{background:#9a8a78}
+.ferr{color:#c62828;font-size:12px;font-weight:700;margin-top:3px;min-height:0}
+.ferr:empty{display:none}
+.hf input.bad,.hf select.bad{border-color:#d8322f;background:#fff4f3}
+.hf input.good{border-color:#4f9a5d}
+.home-prev:empty{display:none}
+.home-prev{background:#f4ebdd;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.6}
+.hp-t{font-size:12px;font-weight:800;color:var(--sub);margin-bottom:2px}
 .hero{position:relative;border-radius:18px;overflow:hidden;margin-bottom:14px;min-height:150px;background:linear-gradient(120deg,#f6e3c4,#f9d9b4 45%,#f4c9a6);display:flex;align-items:flex-end}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero-text{position:relative;padding:18px 22px;background:linear-gradient(90deg,rgba(255,250,242,.92),rgba(255,250,242,.6) 70%,transparent);width:100%}
@@ -495,18 +511,18 @@ const CONFIG = {
   topWearColors: 'ネイビー／オフホワイト',  // 写真で着ている色
   // 画像の拡張子（jpg / png / webp）
   ext: 'jpg',
-  // 商品ごとの画像（p1〜p8 は カタログの①〜⑧）
+  // 商品ごとの画像（p1〜p8 は カタログの①〜⑧。2026 WARM BIZ カタログから切り出し）
   //   main   : 一覧や詳細で表示するメイン画像
   //   photos : 詳細画面に並べる着用イメージ写真（何枚でも可）
   products: {
     p1: { main:'images/p1.jpg', photos:['images/p1_photo1.jpg','images/p1_photo2.jpg'] }, // ①フリース
     p2: { main:'images/p2.jpg', photos:['images/p2_photo1.jpg'] }, // ②トレーナー
     p3: { main:'images/p3.jpg', photos:['images/p3_photo1.jpg'] }, // ③ドライ長袖ポロシャツ
-    p4: { main:'images/p4.jpg', photos:['images/p4_photo1.jpg'] }, // ④カーディガン
+    p4: { main:'images/p4.jpg', photos:['images/p4_photo1.jpg','images/p4_photo2.jpg'] }, // ④カーディガン
     p5: { main:'images/p5.jpg', photos:['images/p5_photo1.jpg'] }, // ⑤スタッフジャケット
     p6: { main:'images/p6.jpg', photos:['images/p6_photo1.jpg'] }, // ⑥ドライポロシャツ
-    p7: { main:'images/p7.jpg', photos:['images/p7_photo1.jpg'] }, // ⑦ドライ長袖Tシャツ
-    p8: { main:'images/p8.jpg', photos:['images/p8_photo1.jpg'] }, // ⑧チャリティー
+    p7: { main:'images/p7.jpg', photos:['images/p7_photo1.jpg','images/p7_photo2.jpg'] }, // ⑦ドライ長袖Tシャツ
+    p8: { main:'images/p8.jpg', photos:[] }, // ⑧チャリティー
   },
 };
 
@@ -1170,10 +1186,7 @@ function staffCart(){
             :'部署コードを入力すると、部署の合計で送料が決まります。'}
         </div>
         <div class="field"><label>お届け先</label><div class="muted" style="font-size:14px;color:var(--ink)">${d?`〒${esc(d.zip)} ${esc(d.addr)}<br>${esc(deptLabel(d))}（一括納品）`:'締切までに部署コードを入力すれば、その部署（会社・団体）にまとめてお届けします。'}</div></div>
-        ${d?'':`<div class="field"><label for="pZip">締切までにコードがない場合の個人お届け先</label>
-          <input id="pZip" inputmode="numeric" placeholder="郵便番号（例：260-8667）" autocomplete="postal-code" style="margin-bottom:6px">
-          <input id="pAddr" placeholder="住所・建物名（例：千葉市中央区市場町1-1）" autocomplete="street-address" style="margin-bottom:6px">
-          <input id="pTel" type="tel" inputmode="tel" placeholder="電話番号（例：090-1234-5678）" autocomplete="tel"></div>
+        ${d?'':homeFormHTML()+`
         <div class="note"><span class="tag red">仮注文</span> 部署コードが未入力のため、この注文は<b>仮注文</b>として受け付けます。コードを入力しないまま締切日を迎えると、<b>個人でのご注文</b>として注文時のカードで決済し、上のお届け先へ<b>個別に発送</b>します（個人宛ての送料 ${yen(SHIP)}、${yen(FREE_SHIP)} 以上は無料）。</div>`}
       </div>
       <div class="card" id="payCard"><h3>クレジットカードでお支払い</h3>
@@ -1193,7 +1206,7 @@ function staffCart(){
   const addO=addTarget();
   if(addO){
     // 既存の注文に商品を追加するモード：カード入力は不要（注文時のカードを使う）
-    $('#pZip')?.closest('.field')?.remove();
+    $('#homeBox')?.remove();
     $('#payCard').innerHTML=`<h3>受付番号 ${addO.no} に追加</h3>
       <div class="note blue" style="margin-top:0">ご注文時のカード（末尾 <b>${addO.last4}</b>）で、追加分 <b>${yen(sub)}</b> を${addO.status==='paid'?'お支払い':'仮押さえ'}します。カード情報の再入力は不要です。</div>
       <div class="row" style="margin:8px 0"><span>追加前の合計</span><div class="spacer"></div><span>${yen(addO.total)}</span></div>
@@ -1209,21 +1222,89 @@ function staffCart(){
     return;
   }
   $('#testCard').onclick=()=>{$('#cNo').value='4242 4242 4242 4242';$('#cExp').value='12/29';$('#cCvc').value='123';$('#cName').value='DEMO USER'};
+  if(!d)bindHomeForm();
   $('#payBtn').onclick=()=>{
     const no=$('#cNo').value.replace(/\s/g,'');
+    // 個人お届け先：項目ごとにルールで確かめ、間違いがあればその欄へ移動する
+    const home=d?null:readHomeForm();
+    if(home&&!home.ok)return toast('個人お届け先に確認が必要な項目があります');
     if(!$('#agree').checked)return toast('確認事項にチェックしてください');
-    if(!d&&(!$('#pZip').value.trim()||!$('#pAddr').value.trim()||!$('#pTel').value.trim()))return toast('コードがない場合の個人お届け先（郵便番号・住所・電話番号）を入力してください');
-    // 電話番号：全角数字も受け付け、ハイフン等を除いて 0 から始まる10〜11桁か確かめる
-    const ptel=d?'':$('#pTel').value.trim().replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[ー－−]/g,'-');
-    if(!d&&!/^0\d{9,10}$/.test(ptel.replace(/[-\s()（）]/g,'')))return toast('電話番号を正しく入力してください（例：090-1234-5678）');
     if(!/^\d{14,16}$/.test(no)||!$('#cExp').value||!$('#cCvc').value)return toast('カード情報を入力してください（デモ用テストカードを使えます）');
-    const pzip=d?'':$('#pZip').value.trim(),paddr=d?'':$('#pAddr').value.trim();
     const btn=$('#payBtn');btn.disabled=true;btn.textContent='決済処理中…';
     setTimeout(()=>{
-      const order={id:'o'+Date.now(),no:'A'+(++S.seq),uid:S.staff.uid,deptId:d?d.id:null,staffName:S.staff.name,email:S.staff.email,pickType:S.staff.type,pickOrg:S.staff.org,pickUnit:S.staff.unit,items:S.cart.map(i=>({...i})),total:sub,paidAt:TODAY.toISOString(),last4:no.slice(-4),status:d?'paid':'pending',...(d?{}:{homeZip:pzip,homeAddr:paddr,homeTel:ptel})};
+      const order={id:'o'+Date.now(),no:'A'+(++S.seq),uid:S.staff.uid,deptId:d?d.id:null,staffName:S.staff.name,email:S.staff.email,pickType:S.staff.type,pickOrg:S.staff.org,pickUnit:S.staff.unit,items:S.cart.map(i=>({...i})),total:sub,paidAt:TODAY.toISOString(),last4:no.slice(-4),status:d?'paid':'pending',...(d?{}:home.data)};
       S.orders.push(order);S.cart=[];S.lastOrder=order.id;save();go('done');
     },900);
   };
+}
+/* ---------- 個人お届け先フォーム（部署コードがない人向け：入力間違いを防ぐルール付き） ---------- */
+const PREFS='北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県'.split(' ');
+// 全角の英数字・ハイフン・空白を半角にそろえる
+const hankaku=s=>String(s||'').replace(/[０-９Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/(\d)\s*[ー－−‐―-]\s*(?=\d)/g,'$1-').replace(/　/g,' ').replace(/\s+/g,' ').trim();
+const HOME_FIELDS=[
+  // id, ラベル, 必須, 入力例, ルール（エラー文を返す。問題なければ ''）
+  ['pName','お受け取りの方のお名前',true,'例：千葉 花子',v=>v.replace(/\s/g,'').length<2?'お名前をフルネームで入力してください':/[0-9]/.test(v)?'お名前に数字は使えません':''],
+  ['pZip','郵便番号',true,'例：260-8667',v=>!v?'郵便番号を入力してください':!/^\d{3}-?\d{4}$/.test(v)?'郵便番号は7桁の数字で入力してください（例：260-8667）':''],
+  ['pPref','都道府県',true,'',v=>!v?'都道府県を選んでください':''],
+  ['pCity','市区町村',true,'例：千葉市中央区',v=>!v?'市区町村を入力してください':!/[市区町村郡]/.test(v)?'「〇〇市」「〇〇町」のように市区町村名まで入力してください':''],
+  ['pStreet','町名・番地',true,'例：市場町1-1',v=>!v?'町名・番地を入力してください':!/[0-9一二三四五六七八九十]/.test(v)?'番地（数字）まで入力してください（例：市場町1-1）':''],
+  ['pBldg','建物名・部屋番号',false,'例：チーバハイツ101号室（戸建ての方は空欄）',v=>/(マンション|アパート|ハイツ|コーポ|レジデンス|メゾン|荘|ビル|棟|寮)/.test(v)&&!/[0-9一二三四五六七八九十]/.test(v)?'部屋番号まで入力してください（例：101号室）':''],
+  ['pTel','電話番号',true,'例：090-1234-5678',v=>{const n=v.replace(/[-\s()]/g,'');return !n?'電話番号を入力してください':!/^\d+$/.test(n)?'電話番号は数字とハイフンで入力してください':!/^0\d{9,10}$/.test(n)?'電話番号は0から始まる10〜11桁で入力してください':/^0[5789]0/.test(n)&&n.length!==11?'携帯電話の番号は11桁です（例：090-1234-5678）':''}],
+];
+function homeFormHTML(){
+  const inp=(id,ph)=>{
+    if(id==='pPref')return `<select id="pPref" autocomplete="address-level1"><option value="">選んでください</option>${PREFS.map(p=>`<option${p==='千葉県'?' selected':''}>${p}</option>`).join('')}</select>`;
+    const at={pName:'autocomplete="name"',pZip:'inputmode="numeric" maxlength="8" autocomplete="postal-code"',pCity:'autocomplete="address-level2"',pStreet:'autocomplete="address-line1"',pBldg:'autocomplete="address-line2"',pTel:'type="tel" inputmode="tel" maxlength="14" autocomplete="tel"'}[id]||'';
+    return `<input id="${id}" ${at} placeholder="${ph}"${id==='pName'?` value="${esc(S.staff?.name||'')}"`:''}>`;
+  };
+  return `<div class="home-box" id="homeBox">
+    <div class="home-h">締切までにコードがない場合の個人お届け先</div>
+    <p class="muted" style="margin:0 0 10px;font-size:13px">配送の間違いを防ぐため、項目ごとに入力してください。<span class="req">必須</span> の項目は入力が必要です。</p>
+    ${HOME_FIELDS.map(([id,label,req,ph])=>`<div class="hf" data-hf="${id}"><label for="${id}">${label}${req?'<span class="req">必須</span>':'<span class="opt">任意</span>'}</label>${inp(id,ph)}<div class="ferr" id="${id}Err"></div></div>`).join('')}
+    <div class="home-prev" id="homePrev"></div>
+  </div>`;
+}
+function homeValues(){
+  const v={};HOME_FIELDS.forEach(([id])=>{const el=$('#'+id);v[id]=el?(id==='pPref'?el.value:hankaku(el.value)):''});
+  // 郵便番号は「123-4567」の形にそろえる
+  const z=v.pZip.replace(/-/g,'');if(/^\d{7}$/.test(z))v.pZip=z.slice(0,3)+'-'+z.slice(3);
+  // 電話番号はハイフンが無ければ自動で区切る（携帯 090-1234-5678）
+  v.pTel=v.pTel.replace(/\s*-\s*/g,'-').replace(/\s+/g,'-');
+  const t=v.pTel.replace(/[-\s()]/g,'');if(!/-/.test(v.pTel)&&/^0[5789]0\d{8}$/.test(t))v.pTel=t.slice(0,3)+'-'+t.slice(3,7)+'-'+t.slice(7);
+  // 市区町村に都道府県まで書いた場合は重ねない
+  if(v.pPref&&v.pCity.startsWith(v.pPref))v.pCity=v.pCity.slice(v.pPref.length).trim();
+  return v;
+}
+function checkHome(id,show){
+  const f=HOME_FIELDS.find(x=>x[0]===id);const v=homeValues();
+  const msg=f[4](v[id]||'');
+  if(show){const e=$('#'+id+'Err');if(e)e.textContent=msg;$('#'+id)?.classList.toggle('bad',!!msg);$('#'+id)?.classList.toggle('good',!msg&&!!v[id])}
+  return msg;
+}
+function homePreview(){
+  const v=homeValues(),p=$('#homePrev');if(!p)return;
+  const any=v.pZip||v.pCity||v.pStreet;
+  p.innerHTML=any?`<div class="hp-t">お届け先の確認</div>〒${esc(v.pZip||'———')}<br>${esc(v.pPref)}${esc(v.pCity)}${esc(v.pStreet)}${v.pBldg?' '+esc(v.pBldg):''}<br>${esc(v.pName||'（お名前）')} 様　TEL ${esc(v.pTel||'———')}`:'';
+}
+function bindHomeForm(){
+  HOME_FIELDS.forEach(([id])=>{const el=$('#'+id);if(!el)return;
+    el.addEventListener('blur',()=>{
+      // 離れたときに書式を整えて表示し直す
+      const v=homeValues();if(id!=='pPref'&&el.value&&el.value!==v[id])el.value=v[id];
+      checkHome(id,true);homePreview()});
+    el.addEventListener('input',()=>{if(el.classList.contains('bad'))checkHome(id,true);homePreview()});
+    el.addEventListener('change',()=>{checkHome(id,true);homePreview()});
+  });
+  homePreview();
+}
+function readHomeForm(){
+  let first=null;
+  HOME_FIELDS.forEach(([id])=>{const el=$('#'+id);const v=homeValues();if(el&&id!=='pPref'&&el.value)el.value=v[id];if(checkHome(id,true)&&!first)first=id});
+  homePreview();
+  if(first){const el=$('#'+first);el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>el.focus({preventScroll:true}),300);return {ok:false}}
+  const v=homeValues();
+  return {ok:true,data:{homeName:v.pName,homeZip:v.pZip,homePref:v.pPref,homeCity:v.pCity,homeStreet:v.pStreet,homeBldg:v.pBldg,homeTel:v.pTel,
+    homeAddr:`${v.pPref}${v.pCity}${v.pStreet}${v.pBldg?' '+v.pBldg:''}`}};
 }
 function staffDone(){
   const o=S.orders.find(x=>x.id===S.lastOrder),d=o.deptId?dept(o.deptId):null;
@@ -1233,7 +1314,7 @@ function staffDone(){
         <h1>仮注文を受け付けました</h1>
         <p>受付番号 <b style="font-size:20px">${o.no}</b>　<span class="tag red">仮注文</span></p>
         <p class="muted">カード（末尾 ${o.last4}）で ${yen(o.total)} を仮押さえしました（まだ請求されません）。</p>
-        <div class="note" style="text-align:left;max-width:520px;margin:0 auto 12px"><b>まだ部署の注文には入っていません。</b><br>幹事さんから部署コードをもらって入力すると、部署の集計に入り、部署にまとめてお届けします。コードは後からでも、注文履歴の画面から入力できます。<br>コードを入力しないまま締切日を迎えた場合は、<b>個人でのご注文</b>として決済し、${o.homeAddr?`〒${esc(o.homeZip)} ${esc(o.homeAddr)}${o.homeTel?`（TEL ${esc(o.homeTel)}）`:""} へ`:'ご注文時のお届け先へ'}<b>個別に発送</b>します。</div>
+        <div class="note" style="text-align:left;max-width:520px;margin:0 auto 12px"><b>まだ部署の注文には入っていません。</b><br>幹事さんから部署コードをもらって入力すると、部署の集計に入り、部署にまとめてお届けします。コードは後からでも、注文履歴の画面から入力できます。<br>コードを入力しないまま締切日を迎えた場合は、<b>個人でのご注文</b>として決済し、${o.homeAddr?`〒${esc(o.homeZip)} ${esc(o.homeAddr)}${o.homeName?` ${esc(o.homeName)} 様`:""}${o.homeTel?`（TEL ${esc(o.homeTel)}）`:""} へ`:'ご注文時のお届け先へ'}<b>個別に発送</b>します。</div>
         <div style="max-width:520px;margin:0 auto;text-align:left">${codeBoxHTML()}</div>
         <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="toMine">注文履歴</button><button class="btn ghost" id="toCat">買い物を続ける</button></div>
       </div>`;
@@ -1256,7 +1337,7 @@ function staffMine(){
     const ed=canEdit(o),many=o.items.length>1||o.items[0]?.qty>1;
     const dl=od?od.deadline:currentPeriod().to;
     return `<div class="card order-card" style="margin-bottom:10px"><div class="row"><b>受付番号 ${o.no}</b><span class="tag ${cls}">${st}</span><span class="muted">${fmtDT(o.paidAt)}・カード末尾 ${o.last4}</span><div class="spacer"></div><b>${yen(o.total)}</b></div>
-      ${od?`<div class="muted">お届け：${esc(deptLabel(od))}${o.linkedAt?`（${fmtD(o.linkedAt)} に部署コードで正式注文）`:''}</div>`:o.homeAddr?`<div class="muted">コードがない場合のお届け先：〒${esc(o.homeZip)} ${esc(o.homeAddr)}${o.homeTel?`<br>TEL ${esc(o.homeTel)}`:""}</div>`:''}
+      ${od?`<div class="muted">お届け：${esc(deptLabel(od))}${o.linkedAt?`（${fmtD(o.linkedAt)} に部署コードで正式注文）`:''}</div>`:o.homeAddr?`<div class="muted">コードがない場合のお届け先：〒${esc(o.homeZip)} ${esc(o.homeAddr)}<br>${o.homeName?`${esc(o.homeName)} 様　`:""}${o.homeTel?`TEL ${esc(o.homeTel)}`:""}</div>`:''}
       ${ed?`<div class="muted edit-hint">締切 ${fmtD(dl)} までは、商品の追加や一部の取り消しができます。</div>`:''}
       <ul class="oitems">${o.items.map((i,k)=>`<li><span class="oi-t">${P(i.pid).name}／${esc(i.design)}／${esc(i.color)}／${i.size} × ${i.qty}<small>${yen(i.unit*i.qty)}</small></span>
         ${ed&&many?`<span class="oi-b"><button class="btn ghost sm" data-rq="${o.id}:${k}">商品を取り消す（1点単位）</button></span>`:''}</li>`).join('')}
