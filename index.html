@@ -121,8 +121,8 @@ h3{font-size:16px;margin:0 0 8px}
 .hf{margin-bottom:10px}
 .hf label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin-bottom:4px}
 .hf input,.hf select{width:100%}
-.req,.opt{font-size:10px;font-weight:800;padding:1px 6px;border-radius:4px;color:#fff;background:var(--accent)}
-.opt{background:#9a8a78}
+.req,.optl{font-size:10px;font-weight:800;padding:1px 6px;border-radius:4px;color:#fff;background:var(--accent)}
+.optl{background:#9a8a78}
 .ferr{color:#c62828;font-size:12px;font-weight:700;margin-top:3px;min-height:0}
 .ferr:empty{display:none}
 .hf input.bad,.hf select.bad{border-color:var(--accent);background:#fff4f3}
@@ -473,6 +473,7 @@ td.c,th.c{text-align:center}
   #agree{width:24px;height:24px;flex:none;accent-color:var(--accent)}
   label:has(#agree){align-items:flex-start;flex-wrap:nowrap;padding:6px 0}
 }
+.sheet-box{margin:12px 0;font-size:13px;line-height:1.7}.sheet-warn{margin-top:8px;color:#a3261f}.sheet-warn ul{margin:6px 0 0;padding-left:20px}
 </style>
 </head>
 <body>
@@ -538,6 +539,138 @@ const COLORS = SEASON.colors;
 const PRODUCTS = SEASON.products;
 const FREE_SHIP = SEASON.shipping.free, SHIP = SEASON.shipping.fee;
 
+/* ================= 商品表（スプレッドシート）の読み込み =================
+   season.js に productSheet（商品の表）・colorSheet（色の表）の場所を書くと、
+   起動時にその表（CSV）を読み込んで商品一覧を作ります。
+   ・リポジトリ内の CSV（Excel・Numbers で編集してアップロード）
+   ・Googleスプレッドシートの「ウェブに公開」した CSV の URL（編集がそのまま反映）
+   のどちらでも使えます。読み込めない時は season.js の products を使います。
+   入力ミスは「イシワタ（受注側）」画面の上部に一覧で表示されます。          */
+const SHEET={src:'', warn:[], hidden:0};
+const ARCHIVE={};   // 非表示にした商品・以前の商品（過去の注文の表示用）
+(SEASON.products||[]).forEach(p=>ARCHIVE[p.id]=p);
+const SHAPES={jacket:'jacket',crew:'crew',lpolo:'lpolo',cardigan:'cardigan',polo:'polo',long:'long',tee:'tee',
+  'ジャケット':'jacket','フリース':'jacket','パーカー':'jacket','トレーナー':'crew','スウェット':'crew','長袖ポロシャツ':'lpolo','長袖ポロ':'lpolo',
+  'カーディガン':'cardigan','ポロシャツ':'polo','ポロ':'polo','長袖tシャツ':'long','ロンt':'long','tシャツ':'tee'};
+const shZen=s=>String(s==null?'':s).replace(/[０-９Ａ-Ｚａ-ｚ．＃]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).trim();
+const shSplit=s=>String(s||'').split(/[、,，\n]/).map(x=>x.trim()).filter(Boolean);
+const shNum=s=>{const v=shZen(s).replace(/[¥￥,，円\s]/g,'');return v===''?NaN:Number(v)};
+async function shFetch(url){
+  const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});
+  if(!r.ok) throw new Error('ファイルが見つかりません（'+r.status+'）');
+  const b=new Uint8Array(await r.arrayBuffer());
+  let t; try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){t=new TextDecoder('shift_jis').decode(b)}  // Excel の CSV（Shift_JIS）にも対応
+  t=t.replace(/^\ufeff/,'');
+  if(/^\s*<(!doctype|html)/i.test(t)) throw new Error('CSV ではなくウェブページが返りました。「ウェブに公開」で形式を CSV にしてください');
+  return t;
+}
+function shParse(t){
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){f+='"';i++} else q=false } else f+=c }
+    else if(c==='"') q=true;
+    else if(c===','){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&t[i+1]==='\n')i++; row.push(f);rows.push(row);row=[];f='' }
+    else f+=c;
+  }
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  return rows.filter(r=>r.some(x=>String(x).trim()!==''));
+}
+const SH_COLS={show:['表示'],id:['商品番号'],no:['番号表示','番号'],name:['商品名'],shape:['イラスト形','イラスト'],price:['価格','税込価格'],price3L:['3L価格'],
+  designs:['デザイン'],colors:['色','カラー'],sizes:['サイズ'],newColor:['NEWカラー','NEW'],spec:['説明'],
+  c1:['身丈'],c2:['身巾','身幅'],c3:['肩巾','肩幅'],c4:['袖丈'],only:['販売する受付回','受付回'],cbd:['デザイン別の色'],main:['メイン写真'],photos:['着用写真']};
+function shProducts(rows){
+  const W=SHEET.warn;
+  if(!rows.length) throw new Error('表が空です');
+  const h=rows[0].map(x=>shZen(x).replace(/[\s　]/g,'').replace(/[（(].*?[）)]/g,''));
+  const ix={};Object.entries(SH_COLS).forEach(([k,names])=>{ix[k]=h.findIndex(x=>names.includes(x))});
+  ['id','name','price','colors','sizes'].forEach(k=>{if(ix[k]<0)throw new Error('1行目に「'+SH_COLS[k][0]+'」の列が見つかりません')});
+  const out=[],seen=new Set();
+  rows.slice(1).forEach((r,ri)=>{
+    const g=k=>ix[k]>=0?String(r[ix[k]]==null?'':r[ix[k]]).trim():'';
+    const id=shZen(g('id')), name=g('name');
+    if(!id&&!name) return;
+    const tag=`商品表 ${ri+2}行目（${name||id}）`;
+    const hidden=/^(×|✕|✖|x|非表示|いいえ|no|false|0)$/i.test(shZen(g('show')));
+    const err=[], warn=[];
+    if(!id) err.push('商品番号が空です');
+    else if(!/^[\w-]+$/.test(id)) err.push('商品番号は半角の英数字にしてください（写真のファイル名にも使います）');
+    else if(seen.has(id)) err.push('商品番号「'+id+'」がほかの行と重複しています');
+    if(!name) err.push('商品名が空です');
+    const price=shNum(g('price')); if(!(price>0)) err.push('価格が数字になっていません');
+    const p3=g('price3L')?shNum(g('price3L')):null; if(p3!==null&&!(p3>0)) err.push('3L価格が数字になっていません');
+    const designs=shSplit(g('designs')), colors=shSplit(g('colors')), sizes=shSplit(shZen(g('sizes')));
+    if(!colors.length) err.push('色が空です');
+    if(!sizes.length) err.push('サイズが空です');
+    let shape=SHAPES[shZen(g('shape')).toLowerCase()];
+    if(!shape){ if(g('shape')) warn.push('イラスト形「'+g('shape')+'」が分からないため Tシャツの形で表示します'); shape='tee' }
+    const chart={};
+    [['c1','身丈'],['c2','身巾'],['c3','肩巾'],['c4','袖丈']].forEach(([k,lab])=>{
+      const v=shSplit(shZen(g(k)));if(!v.length)return;
+      const n=v.map(Number);
+      if(n.some(isNaN)) warn.push(lab+'に数字でない値があります');
+      if(v.length!==sizes.length) warn.push(lab+'の数（'+v.length+'）がサイズの数（'+sizes.length+'）と合いません');
+      chart[lab]=sizes.map((_,i)=>v[i]==null?'−':(isNaN(n[i])?v[i]:n[i]));
+    });
+    const nc=g('newColor'); if(nc&&!colors.includes(nc)) warn.push('NEWカラー「'+nc+'」が色の一覧にありません');
+    let onlyPeriod; const op=shZen(g('only'));
+    if(op){const per=PERIODS.find(x=>x.name===op||String(x.id)===op.replace(/[^\d]/g,'')); if(per) onlyPeriod=per.id; else warn.push('販売する受付回「'+op+'」が見つからないため全期間で販売します')}
+    let colorByDesign; const cb=g('cbd');
+    if(cb){
+      colorByDesign={};
+      cb.split(/[／\/\n]/).forEach(part=>{const m=part.split(/[：:]/); if(m.length<2)return; const d=m[0].trim(), cs=shSplit(m.slice(1).join(':'));
+        if(!designs.includes(d)) warn.push('デザイン別の色の「'+d+'」がデザインの一覧にありません');
+        cs.forEach(c=>{if(!colors.includes(c)) warn.push('デザイン別の色の「'+c+'」が色の一覧にありません')});
+        colorByDesign[d]=cs});
+      designs.forEach(d=>{if(!colorByDesign[d]||!colorByDesign[d].length){warn.push('デザイン「'+d+'」の色がデザイン別の色に無いため全色を出します');colorByDesign[d]=colors}});
+    }
+    if(err.length){ if(!hidden) W.push(tag+'：'+err.join('／')+' → この商品は表示していません'); return; }
+    if(!hidden) warn.forEach(w=>W.push(tag+'：'+w));
+    seen.add(id);
+    const p={id,no:g('no'),name,shape,price,designs:designs.length?designs:['標準'],colors,sizes,spec:g('spec'),chart,images:{main:g('main'),photos:shSplit(g('photos'))}};
+    if(p3) p.price3L=p3; if(nc) p.newColor=nc; if(onlyPeriod) p.onlyPeriod=onlyPeriod; if(colorByDesign) p.colorByDesign=colorByDesign;
+    ARCHIVE[id]=p;
+    if(hidden){SHEET.hidden++;return}
+    out.push(p);
+  });
+  return out;
+}
+function shColors(rows){
+  if(!rows.length) throw new Error('表が空です');
+  const h=rows[0].map(x=>shZen(x).replace(/[\s　]/g,''));
+  const a=h.findIndex(x=>/色名|カラー名/.test(x)), b=h.findIndex(x=>/コード/.test(x));
+  if(a<0||b<0) throw new Error('1行目に「色名」「色コード」の列が見つかりません');
+  const m={};
+  rows.slice(1).forEach((r,i)=>{const n=String(r[a]||'').trim(); if(!n)return;
+    let c=shZen(r[b]||'').replace(/\s/g,''); if(/^([0-9a-f]{6}|[0-9a-f]{3})$/i.test(c)) c='#'+c;
+    if(!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c)){SHEET.warn.push('色の表 '+(i+2)+'行目（'+n+'）：色コード「'+(r[b]||'')+'」は #1a4f8b のような形で入力してください');return}
+    m[n]=c});
+  return m;
+}
+async function loadSheets(){
+  if(SEASON.colorSheet){
+    try{Object.assign(COLORS,shColors(shParse(await shFetch(SEASON.colorSheet))))}
+    catch(e){SHEET.warn.push('色の表を読み込めませんでした（'+e.message+'）。season.js の色を使っています')}
+  }
+  if(SEASON.productSheet){
+    try{
+      const list=shProducts(shParse(await shFetch(SEASON.productSheet)));
+      if(!list.length) throw new Error('表示できる商品が1つもありません');
+      PRODUCTS.length=0; PRODUCTS.push(...list);
+      list.forEach(p=>CONFIG.products[p.id]={main:IMG(p.images.main),photos:p.images.photos.map(IMG)});
+      SHEET.src=SEASON.productSheet;
+    }catch(e){SHEET.warn.push('商品表を読み込めませんでした（'+e.message+'）。season.js の商品を表示しています')}
+  }
+  const miss=[...new Set(PRODUCTS.flatMap(p=>p.colors).filter(c=>!COLORS[c]))];
+  if(miss.length) SHEET.warn.push('色の表に無い色があります：'+miss.join('、')+'（灰色で表示します。色の表に色コードを追加してください）');
+}
+function sheetBoxHTML(){
+  const src=!SHEET.src?'season.js（シーズン設定ファイル）':(/^https?:/.test(SHEET.src)?'Googleスプレッドシート':SHEET.src.split('/').pop());
+  return `<div class="card sheet-box"><div><b>商品データ：</b>${esc(src)} から ${PRODUCTS.length}商品を掲載${SHEET.hidden?`（非表示 ${SHEET.hidden}商品）`:''}
+    ${SHEET.warn.length?'':' <span class="tag ok">表の入力に問題はありません</span>'}</div>
+    ${SHEET.warn.length?`<div class="sheet-warn"><b>⚠ 表の確認が必要です（${SHEET.warn.length}件）</b><ul>${SHEET.warn.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`:''}</div>`;
+}
+
 /* ================= 所属の一覧（プルダウンの中身） =================
    本番では管理画面から追加・編集する想定。県庁以外の名称はデモ用の架空のサンプルです。 */
 const ORG_TYPES = [
@@ -597,19 +730,24 @@ function seed(){
     list.push([null,'小川 健太',[pick(2)],1,'3141',['pref','千葉県庁 本庁舎','総務部 総務課']]);
     list.push([null,'藤井 拓',[pick(5)],0,'1618',['company','房総サンプル物産株式会社','']]);
   }
-  const orders=list.map(a=>o(...a));
+  // 商品表に無い商品（非表示・削除）はデモ注文から外す
+  const has=id=>PRODUCTS.some(p=>p.id===id);
+  const orders=list.map(a=>{const b=a.slice();b[2]=b[2].filter(it=>has(it[0]));return b}).filter(a=>a[2].length).map(a=>o(...a));
   orders.forEach((x,i)=>x.no='A'+String(2601+i));
   return {role:'staff',staff:null,cart:[],depts,orders,leadDept:'d1',seq:2700};
 }
 let S;
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!S.depts) S=seed();
+function initState(){
+  try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!S||!S.depts) S=seed();
+}
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 
 /* ================= ユーティリティ ================= */
 const $=s=>document.querySelector(s);
 const yen=n=>'¥'+Number(n).toLocaleString('ja-JP');
-function P(id){return PRODUCTS.find(p=>p.id===id)}
+// 掲載中の商品 → 非表示・以前の商品（過去の注文用）の順に探す
+function P(id){return PRODUCTS.find(p=>p.id===id)||ARCHIVE[id]||{id,no:'',name:'（掲載終了の商品）',shape:'tee',price:0,designs:['標準'],colors:[],sizes:[],chart:{},spec:''}}
 function dept(id){return S.depts.find(d=>d.id===id)}
 function deptLabel(d){return d.name===WHOLE?`${d.org}（全体）`:`${d.org} ${d.name}`}
 function myDept(){return S.staff&&S.staff.deptId?dept(S.staff.deptId):null}
@@ -853,7 +991,7 @@ function renderTop(){
       <div class="lu-no">${p.no}</div><div class="lu-name">${p.name}</div>
       <div class="lu-price">${yen(p.price)}<small>（税込）</small></div>
       <div class="swatches">${p.colors.map(c=>`<span class="sw" style="background:${COLORS[c]}" title="${esc(c)}"></span>`).join('')}</div></button>`}).join('');
-  const wp=P(CONFIG.topWearPid)||PRODUCTS[0];
+  const wp=PRODUCTS.find(p=>p.id===CONFIG.topWearPid)||PRODUCTS[0];
   $('#app').innerHTML=`
   <section class="wear-hero">
     <figure class="wh">
@@ -1078,7 +1216,7 @@ function staffCatalog(){
         <div class="body"><div class="muted">${p.no}</div><div class="name">${p.name}</div>
         <div class="price">${yen(p.price)}<small> 税込${p.price3L?`（3L ${yen(p.price3L)}）`:''}</small></div>
         <div class="swatches">${p.colors.map(c=>`<span class="sw" style="background:${COLORS[c]}" title="${c}"></span>`).join('')}</div>
-        <div class="muted" style="margin-top:4px">${p.designs.length>1?`デザイン${p.designs.length}種`:esc(p.designs[0])}${p.onlyPeriod?'・第1回受付のみ':''}</div></div>
+        <div class="muted" style="margin-top:4px">${p.designs.length>1?`デザイン${p.designs.length}種`:esc(p.designs[0])}${p.onlyPeriod?`・${esc((PERIODS.find(x=>x.id===p.onlyPeriod)||{}).name||'')}のみ`:''}</div></div>
       </button>`}).join('')}</div>
     <p class="muted" style="margin-top:16px">※イラストはイメージです（本番ではカタログ写真を掲載します）。受注生産のため、注文確定後のキャンセル・交換・サイズ変更はできません。部署の締切前であれば、アプリから取り消しできます。</p>`;
   bindLeave();
@@ -1216,7 +1354,7 @@ function homeFormHTML(){
   return `<div class="home-box" id="homeBox">
     <div class="home-h">締切までにコードがない場合の個人お届け先</div>
     <p class="muted" style="margin:0 0 10px;font-size:13px">配送の間違いを防ぐため、項目ごとに入力してください。<span class="req">必須</span> の項目は入力が必要です。</p>
-    ${HOME_FIELDS.map(([id,label,req,ph])=>`<div class="hf" data-hf="${id}"><label for="${id}">${label}${req?'<span class="req">必須</span>':'<span class="opt">任意</span>'}</label>${inp(id,ph)}<div class="ferr" id="${id}Err"></div></div>`).join('')}
+    ${HOME_FIELDS.map(([id,label,req,ph])=>`<div class="hf" data-hf="${id}"><label for="${id}">${label}${req?'<span class="req">必須</span>':'<span class="optl">任意</span>'}</label>${inp(id,ph)}<div class="ferr" id="${id}Err"></div></div>`).join('')}
     <div class="home-prev" id="homePrev"></div>
   </div>`;
 }
@@ -1349,7 +1487,7 @@ function aggregate(orders){
 }
 function matrixHTML(orders,{compact=false}={}){
   const m=aggregate(orders);
-  const ps=PRODUCTS.filter(p=>m[p.id]);
+  const ps=PRODUCTS.concat(Object.keys(m).filter(id=>!PRODUCTS.some(p=>p.id===id)).map(P)).filter(p=>m[p.id]);
   if(!ps.length)return `<div class="empty">まだ注文はありません</div>`;
   return ps.map(p=>{
     let sub=0,pcs=0;
@@ -1476,6 +1614,7 @@ function renderAdmin(){
   const sum=all.reduce((a,x)=>({goods:a.goods+x.goods,pcs:a.pcs+x.pcs,people:a.people+x.people}),{goods:0,pcs:0,people:0});
   const pendAll=S.orders.filter(o=>o.status==='pending');
   $('#app').innerHTML=`<h1>受注管理（${currentPeriod().name}）</h1>
+    ${sheetBoxHTML()}
     <div class="kpis">
       <div class="kpi"><div class="l">参加部署</div><div class="v">${all.length}<small> 部署</small></div></div>
       <div class="kpi"><div class="l">注文者</div><div class="v">${sum.people}<small> 人</small></div></div>
@@ -1518,7 +1657,11 @@ function renderAdmin(){
 /* ================= 起動 ================= */
 document.querySelectorAll('.demo-bar [data-role]').forEach(b=>b.onclick=()=>{S.role=b.dataset.role;save();$('#modalRoot').innerHTML='';view='catalog';render();scrollTo(0,0)});
 $('#resetBtn').onclick=()=>ask('デモデータを初期状態に戻しますか？',()=>{S=seed();save();view='catalog';render()});
-render();
+$('#app').innerHTML='<p class="muted" style="padding:60px 0;text-align:center">商品を読み込み中…</p>';
+loadSheets().catch(e=>SHEET.warn.push('商品表の読み込みでエラー：'+e.message)).then(()=>{
+  initState(); render();
+  if(SHEET.warn.length && S.role==='admin') toast('商品表に確認が必要な点があります（画面上部）');
+});
 </script>
 </body>
 </html>
