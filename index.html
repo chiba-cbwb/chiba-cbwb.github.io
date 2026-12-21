@@ -97,6 +97,33 @@ main:has(.top-hero){max-width:none;padding:0}
 .top-hero::before{top:14px;left:46%}.top-hero::after{bottom:24px;right:38%;background:#d8322f;opacity:.35;width:50px;height:50px;transform:rotate(-30deg)}
 .top-in{max-width:1180px;margin:0 auto;display:grid;gap:26px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start;position:relative;z-index:1}
 @media(max-width:860px){.top-in{grid-template-columns:minmax(0,1fr)}}
+/* ===== トップ：着用イメージ写真 ===== */
+.wear-hero{background:#f6ecdc;padding:22px 16px 4px}
+.wh{position:relative;max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);grid-template-areas:"copy photo" "copy wear";align-items:stretch;background:#fffaf2;border-radius:26px;overflow:hidden;box-shadow:0 16px 40px rgba(107,68,35,.2)}
+.wh-img,.wh-fallback{grid-area:photo;width:100%;aspect-ratio:3/2;height:100%;object-fit:cover;object-position:center 30%}
+.wh-fallback{display:flex;justify-content:center;align-items:center;gap:4%;padding:0 10%;background:linear-gradient(135deg,#fff7ea,#ead8bd)}
+.wh-fallback>div{width:40%}
+.wh.ok .wh-fallback{display:none}
+.wh-copy{grid-area:copy;padding:34px 30px 30px 38px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.wh-copy .wb{font-size:clamp(46px,5.2vw,72px);white-space:nowrap}
+.wh-copy .catch{margin:12px 0 18px}
+.wh-cta{display:inline-block;background:var(--accent);color:#fff;font-weight:800;font-size:16px;padding:13px 28px;border-radius:999px;text-decoration:none;box-shadow:0 6px 16px rgba(216,50,47,.3)}
+.wh-wear{grid-area:wear;display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border-top:1px solid var(--line)}
+.wh-lbl{font-size:11px;font-weight:800;color:#fff;background:#6b4423;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.wh-item{flex:1;font-size:14px;line-height:1.35}.wh-item b{display:block;font-size:14px}.wh-item small{font-size:11px;color:var(--sub)}
+.wh-more{border:1.5px solid var(--brand);background:#fff;color:var(--brand);font-weight:800;border-radius:999px;padding:8px 16px;font-size:13px;white-space:nowrap;min-height:40px}
+.wh figcaption{grid-area:photo;align-self:end;justify-self:end;margin:0 12px 10px 0;font-size:11px;color:#fff;background:rgba(0,0,0,.35);padding:2px 8px;border-radius:99px}
+@media(max-width:860px){
+  .wear-hero{padding:10px 10px 0}
+  .wh{grid-template-columns:minmax(0,1fr);grid-template-areas:"photo" "wear" "copy";border-radius:20px}
+  .wh-copy{padding:16px 16px 20px}
+  .wh-wear{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+  .wh-lbl{justify-self:start;grid-column:1}
+  .wh-item{grid-column:1}
+  .wh-more{grid-column:2;grid-row:1/3}
+  .wh-copy .wb{font-size:52px}.wh-copy .wb2{font-size:24px}
+  .wh-cta{width:100%;text-align:center;padding:14px;min-height:50px}
+}
 .limited{display:inline-block;background:#6b4423;color:#fff;font-weight:800;font-size:14px;padding:4px 12px;border-radius:6px}
 .wb{font-size:clamp(52px,9vw,96px);font-weight:900;color:#5b3a1e;margin:6px 0 0;line-height:1;letter-spacing:.01em}
 .wb2{font-size:clamp(24px,3.6vw,36px);font-weight:900;color:#5b3a1e;line-height:1.2}
@@ -412,6 +439,9 @@ const CONFIG = {
   // トップページのイメージ写真（AI生成のフリース着用写真。横長 3:2 推奨）。無い場合は商品イラストを表示
   topImage: 'images/top-photo.jpg',
   topImageNote: '※イメージ（AI生成）',
+  topWearPid: 'p1',                    // トップの写真で着ている商品（「詳しく見る」で開く）
+  topWearLabel: '①フリース',
+  topWearColors: 'ネイビー／オフホワイト',  // 写真で着ている色
   // 画像の拡張子（jpg / png / webp）
   ext: 'jpg',
   // 商品ごとの画像（p1〜p8 は カタログの①〜⑧）
@@ -742,24 +772,30 @@ function renderTop(){
       <div class="lu-no">${p.no}</div><div class="lu-name">${p.name}</div>
       <div class="lu-price">${yen(p.price)}<small>（税込）</small></div>
       <div class="swatches">${p.colors.map(c=>`<span class="sw" style="background:${COLORS[c]}" title="${esc(c)}"></span>`).join('')}</div></button>`}).join('');
+  const wp=P(CONFIG.topWearPid)||P('p1');
   $('#app').innerHTML=`
-  <section class="top-hero">
-    <div class="top-in">
-      <div class="top-copy">
+  <section class="wear-hero">
+    <figure class="wh">
+      <img class="wh-img" src="${esc(CONFIG.topImage)}" alt="オフィスでフリースを着て仕事をする男女（着用イメージ）" onload="this.closest('.wh').classList.add('ok')" onerror="this.remove()">
+      <div class="wh-fallback" aria-hidden="true">${['ネイビー','オフホワイト'].map(c=>`<div>${pic(wp,c,wp.designs[0])}</div>`).join('')}</div>
+      <div class="wh-copy">
         <span class="limited">期間限定・数量限定</span>
         <h1 class="wb">WARM BIZ</h1>
         <div class="wb2">${esc(CONFIG.title.replace(/WARM BIZ/,'').trim()||'2026 チーバくん')}</div>
-        <div class="aw">${esc(CONFIG.subtitle)}</div>
         <p class="catch">${esc(CONFIG.catch)}</p>
-        <figure class="hero-photo">
-          <div class="hp-frame">
-            <img src="${esc(CONFIG.topImage)}" alt="フリースを着て職場で働くイメージ" onload="this.closest('.hero-photo').classList.add('ok')" onerror="this.remove()">
-            <div class="hp-fallback">${['オフホワイト','ネイビー','レッド'].map(c=>`<div>${pic(P('p1'),c,'おてふり刺繍')}</div>`).join('')}</div>
-            <span class="hp-tag">①フリース ${yen(P('p1').price)}<small>（税込）</small></span>
-          </div>
-          <i class="leaf a"></i><i class="leaf b"></i><i class="leaf c"></i>
-          <figcaption>${esc(CONFIG.topImageNote)}</figcaption>
-        </figure>
+        <a class="wh-cta" href="#start" id="toStartTop">注文をはじめる</a>
+      </div>
+      <div class="wh-wear">
+        <span class="wh-lbl">着用アイテム</span>
+        <span class="wh-item"><b>${esc(CONFIG.topWearLabel)}</b>${esc(CONFIG.topWearColors||"")}　${yen(wp.price)}<small>（税込）</small></span>
+        <button class="wh-more" data-lu="${wp.id}">詳しく見る</button>
+      </div>
+      <figcaption>${esc(CONFIG.topImageNote)}</figcaption>
+    </figure>
+  </section>
+  <section class="top-hero">
+    <div class="top-in">
+      <div class="top-copy">
         <div class="sched">
           <div class="sched-h">お申込み受付期間 <b>${fmtD(PERIODS[2].to)}</b> まで</div>
           ${PERIODS.map(p=>`<div class="sched-r ${p.id===cp.id?'now':TODAY>new Date(p.to+'T23:59:59')?'past':''}"><span>${p.name}</span>${fmtD(p.from)} 〜 ${fmtD(p.to)}<em>納品 ${fmtD(p.deliver)} まで</em>${p.id===cp.id?'<i>受付中</i>':''}</div>`).join('')}
@@ -786,12 +822,6 @@ function renderTop(){
       <div><h3>これまで</h3><ul><li>注文書を回覧して手書きで集計</li><li>FAXで送信、受付のREFAXを待つ</li><li>部署内で集金して振込用紙で支払い</li></ul></div>
       <div class="new"><h3>このアプリ</h3><ul><li>各自がスマホ・PCで注文、自動で集計</li><li>締切日に幹事がワンタップで発注</li><li>各自がクレジットカードで支払い済み</li></ul></div>
     </div>
-  </section>
-
-  <section class="band">
-    <h2 class="sec">2026 ラインナップ</h2>
-    <p class="lead">職場で着られる、チーバくんのワンポイント。全${PRODUCTS.length}アイテム・男女兼用サイズ。</p>
-    <div class="lineup">${lineup}</div>
   </section>
 
   <section class="band">
@@ -825,6 +855,7 @@ function renderTop(){
     <div class="muted">※県庁以外の団体名・部署名は、デモ用の架空のサンプルです。</div>
   </footer>`;
 
+  const ts=$('#toStartTop');if(ts)ts.onclick=e=>{e.preventDefault();$('#start').scrollIntoView({behavior:'smooth'})};
   document.querySelectorAll('[data-lu]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.lu);if(!isAvailable(p))return toast('チャリティー商品は第1回受付期間のみの販売でした');openProduct(p)});
   document.querySelectorAll('[data-go2]').forEach(b=>b.onclick=()=>go(b.dataset.go2));
   const sw=$('#switchMe');if(sw)sw.onclick=()=>{S.staff=null;S.cart=[];save();renderTop();$('#start').scrollIntoView({behavior:'smooth'})};
